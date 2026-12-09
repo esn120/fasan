@@ -1,0 +1,16 @@
+{
+  "name": "فاسان | مدیریت هوشمند مالی",
+  "short_name": "فاسان",
+  "description": "مدیریت مالی و برنامه‌ریزی هوشمند",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a1713",
+  "theme_color": "#0a1713",
+  "dir": "rtl",
+  "lang": "fa",
+  "icons": [
+    { "src": "fasan-logo-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "fasan-logo-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
