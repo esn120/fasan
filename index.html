@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0a1713">
-<title>فاسان | مدیریت هوشمند مالی</title>
+<title>فاسان | مدیریت هوشمند آسان</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="fasan-logo-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700;900&display=swap" rel="stylesheet">
@@ -12,25 +12,34 @@
 :root{
   --bg: #0a1713; --panel: #12241e; --ink: #e8f5e9; --muted: #7a9b8a; --line: #1e3a2f; 
   --gold: #d4af37; --emerald: #1D6651; --glass: rgba(18,36,30,0.9); --bg-image: none;
+  --danger: #e53935;
 }
-body.light{
-  --bg: #f4f7f5; --panel: #ffffff; --ink: #1a1a1a; --muted: #667a70; --line: #d4e0d8; 
-  --gold: #b8860b; --emerald: #2e7d32; --glass: rgba(255,255,255,0.9);
-}
-body.emerald{
-  --bg: #061a12; --panel: #0d2b1e; --ink: #e8f5e9; --muted: #81c784; --line: #1b5e20; 
-  --gold: #ffd54f; --emerald: #4caf50; --glass: rgba(13,43,30,0.9);
-}
+body.light{ --bg: #f4f7f5; --panel: #ffffff; --ink: #1a1a1a; --muted: #667a70; --line: #d4e0d8; --gold: #b8860b; --emerald: #2e7d32; --glass: rgba(255,255,255,0.9); }
+body.emerald{ --bg: #061a12; --panel: #0d2b1e; --ink: #e8f5e9; --muted: #81c784; --line: #1b5e20; --gold: #ffd54f; --emerald: #4caf50; --glass: rgba(13,43,30,0.9); }
 *{box-sizing:border-box}
 body{
   margin:0;background-color:var(--bg);color:var(--ink);font-family:'Vazirmatn',Tahoma,sans-serif;
-  background-image:var(--bg-image);
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
+  background-image:var(--bg-image); background-size: cover; background-position: center; background-attachment: fixed;
   transition:.3s;padding-bottom:80px;
 }
 body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background:var(--bg);opacity:.88;z-index:-1}
+
+/* اسلایدر */
+#onboarding-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); z-index: 9999; display: none; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.5s ease; padding: 20px; background-image: radial-gradient(circle at 50% 50%, rgba(212,175,55,0.1) 0%, transparent 60%); }
+#onboarding-overlay.show { display: flex; }
+.onboarding-card { background: var(--glass); backdrop-filter: blur(20px); border: 1px solid var(--line); border-radius: 24px; width: 100%; max-width: 400px; padding: 40px 30px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.5); position: relative; overflow: hidden; }
+.onboarding-icon { font-size: 4rem; margin-bottom: 20px; display: block; animation: float 3s infinite ease-in-out; }
+@keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
+.onboarding-title { font-size: 1.5rem; font-weight: 900; color: var(--gold); margin-bottom: 15px; }
+.onboarding-text { font-size: 0.95rem; color: var(--muted); line-height: 1.8; margin-bottom: 30px; }
+.onboarding-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, var(--gold), #b8860b); color: #111; border: none; border-radius: 12px; font-weight: 900; font-size: 1rem; cursor: pointer; transition: 0.3s; }
+.onboarding-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(212,175,55,0.3); }
+.skip-btn { position: absolute; top: 20px; left: 20px; background: transparent; border: none; color: var(--muted); font-size: 0.8rem; cursor: pointer; font-family: inherit; }
+.skip-btn:hover { color: var(--gold); }
+.slide { display: none; animation: fadeIn 0.5s ease; }
+.slide.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
 .app{max-width:1280px;margin:auto;padding:22px}
 header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:15px}
 .brand{display:flex;align-items:center;gap:12px}
@@ -59,6 +68,22 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 .hero .total{font-size:2rem;font-weight:900;direction:ltr;text-align:right;color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 4px 20px rgba(0,0,0,.2)}
+
+/* استایل جدید کارت جیب‌ها */
+.wallet { position: relative; display: flex; justify-content: space-between; align-items: center; }
+.wallet-info h4 { margin: 0 0 8px 0; font-size: 0.9rem; }
+.wallet-info .amount { font-size: 1.1rem; font-weight: 900; direction: ltr; }
+/* هشدار اتمام موجودی */
+.wallet.warning { border-color: var(--danger); box-shadow: 0 0 15px rgba(229,57,53,0.2); }
+.wallet.warning .amount { color: var(--danger); }
+/* نمودار دایره‌ای */
+.circle-chart { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; }
+.circle-chart .inner-circle { width: 46px; height: 46px; border-radius: 50%; background: var(--panel); display: flex; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: bold; z-index: 1; direction: ltr; }
+.circle-chart svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.circle-chart circle { fill: none; stroke-width: 7; stroke-linecap: round; }
+.circle-bg { stroke: var(--line); }
+.circle-progress { stroke: var(--gold); transition: stroke-dasharray 0.5s ease; }
+
 .stat-label{font-size:.75rem;color:var(--muted)}
 .stat-value{font-size:1.25rem;font-weight:900;margin:12px 0 5px;direction:ltr;color:var(--ink)}
 .section-title{display:flex;justify-content:space-between;margin:26px 2px 13px}
@@ -80,8 +105,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 .tx-title{font-size:.85rem;font-weight:700}
 .tx-meta{font-size:.7rem;color:var(--muted);margin-top:4px}
 .tx-amount{font-size:.9rem;font-weight:900;direction:ltr}
-.income{color:#4caf50}
-.expense{color:#f44336}
+.income{color:#4caf50}.expense{color:#f44336}
 .mini{background:transparent;color:var(--muted);padding:4px;font-size:.9rem;border:none;cursor:pointer}
 .mini:hover{color:var(--gold)}
 .tabs{display:flex;gap:10px;margin-bottom:15px;border-bottom:1px solid var(--line);padding-bottom:10px}
@@ -114,11 +138,40 @@ html{font-size:calc(16px * var(--font-scale,1))}
 </style>
 </head>
 <body class="dark">
+
+<!-- اسلایدر خوش‌آمدگویی -->
+<div id="onboarding-overlay">
+    <div class="onboarding-card">
+        <button class="skip-btn" onclick="closeOnboarding()">رد کردن</button>
+        
+        <div class="slide active" id="slide-1">
+            <span class="onboarding-icon">💎</span>
+            <div class="onboarding-title">به فاسان خوش آمدی</div>
+            <div class="onboarding-text">اینجا جاییه که ثروتت رو تقسیم می‌کنی. با جیب‌های بقا، رشد و دوپامین، مسیر مالی‌ات رو هموار کن.</div>
+            <button class="onboarding-btn" onclick="nextSlide(2)">بعدی</button>
+        </div>
+
+        <div class="slide" id="slide-2">
+            <span class="onboarding-icon">🤝</span>
+            <div class="onboarding-title">حساب و کتاب با رفقا</div>
+            <div class="onboarding-text">با دفترچه قرض‌ها، دقیقاً می‌دونی چقدر طلبکاری و چقدر بدهکار. مخاطبین پرکاربردت هم همیشه ذخیره می‌شن.</div>
+            <button class="onboarding-btn" onclick="nextSlide(3)">بعدی</button>
+        </div>
+
+        <div class="slide" id="slide-3">
+            <span class="onboarding-icon">🎯</span>
+            <div class="onboarding-title">آینده‌ات رو بساز</div>
+            <div class="onboarding-text">اهداف مالیت رو تعیین کن، درصد پیشرفتت رو ببین و برای رسیدن بهشون قدم برداری. وقتشه شروع کنیم!</div>
+            <button class="onboarding-btn" onclick="closeOnboarding()">شروع مدیریت هوشمند آسان</button>
+        </div>
+    </div>
+</div>
+
 <div class="app">
 <header>
  <div class="brand">
   <div class="logo"><img src="fasan-logo-192.png" alt="F" onerror="this.style.display='none'"></div>
-  <div><h1>فاسان <span style="font-size:0.75rem;color:var(--muted)">FASAN</span></h1><small>مدیریت هوشمند ثروت</small></div>
+  <div><h1>فاسان <span style="font-size:0.75rem;color:var(--muted)">FASAN</span></h1><small>مدیریت هوشمند آسان</small></div>
  </div>
  <div class="actions">
    <button class="btn" onclick="switchTab('settings')">⚙ تنظیمات</button>
@@ -326,7 +379,7 @@ html{font-size:calc(16px * var(--font-scale,1))}
   </div>
 </section>
 
-<footer>FASAN LUXURY EDITION · v2.7</footer>
+<footer>FASAN LUXURY EDITION · v3.0</footer>
 </div>
 
 <nav class="bottom-nav">
@@ -337,6 +390,25 @@ html{font-size:calc(16px * var(--font-scale,1))}
 </nav>
 
 <script>
+// اسلایدر خوش‌آمدگویی
+function checkOnboarding() {
+    const hasSeen = localStorage.getItem('fasan_onboarding_seen');
+    if (!hasSeen) {
+        document.getElementById('onboarding-overlay').classList.add('show');
+    }
+}
+window.nextSlide = function(num) {
+    document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+    document.getElementById('slide-'+num).classList.add('active');
+}
+window.closeOnboarding = function() {
+    localStorage.setItem('fasan_onboarding_seen', 'true');
+    const overlay = document.getElementById('onboarding-overlay');
+    overlay.style.opacity = '0';
+    setTimeout(() => { overlay.classList.remove('show'); overlay.style.opacity = '1'; }, 500);
+}
+
+// توابع تاریخ
 function padZero(n) { return n < 10 ? '0' + n : n; }
 function getTodayJalali() {
     const d = new Date();
@@ -355,6 +427,12 @@ function jalaliToISO(jy, jm, jd) {
     }
     return null;
 }
+window.fillTodayDate = function(prefix) {
+    let t = getTodayJalali();
+    document.getElementById(prefix+'Year').value = t.year;
+    document.getElementById(prefix+'Month').value = t.month;
+    document.getElementById(prefix+'Day').value = t.day;
+}
 
 const defaults=[{id:'survival',name:'بقا',percent:50},{id:'dopamine',name:'دوپامین',percent:20},{id:'growth',name:'رشد',percent:20},{id:'buffer',name:'ضربه‌گیر',percent:10}];
 const KEY='fasan_finance_v3'; let state=load(),editingId=null;
@@ -372,13 +450,7 @@ function load(){ try{ let raw=localStorage.getItem(KEY); let x=JSON.parse(raw); 
 function persist(){ localStorage.setItem(KEY,JSON.stringify(state)) }
 const fmt=n=>new Intl.NumberFormat('fa-IR').format(Math.round(n||0)); const money=n=>fmt(n)+' تومان';
 
-// اصلاح فرمت مبلغ
-function formatAmount(input) { 
-    let val = input.value.replace(/,/g, ''); 
-    if(!isNaN(val) && val !== '') { 
-        input.value = Number(val).toLocaleString('en-US'); 
-    } 
-}
+function formatAmount(input) { let val = input.value.replace(/,/g, ''); if(!isNaN(val) && val !== '') { input.value = Number(val).toLocaleString('en-US'); } }
 function getRawAmount(id) { return Number(document.getElementById(id).value.replace(/,/g, '')) }
 
 const persianDateFmt=new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{year:'numeric',month:'numeric',day:'numeric',timeZone:'UTC'});
@@ -390,14 +462,6 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 
 const walletEmojis = { survival: '🛡️', dopamine: '🎉', growth: '🚀', buffer: '⚓' };
 
-// دکمه "امروز"
-window.fillTodayDate = function(prefix) {
-    let t = getTodayJalali();
-    document.getElementById(prefix+'Year').value = t.year;
-    document.getElementById(prefix+'Month').value = t.month;
-    document.getElementById(prefix+'Day').value = t.day;
-}
-
 function render(){
     state.categories.forEach(c=>{if(typeof c.balance!=='number')c.balance=0});
     let t=totals();
@@ -407,9 +471,53 @@ function render(){
     document.getElementById('available').textContent=fmt(t.balance);
     document.getElementById('txCount').textContent=fmt(state.transactions.length);
     
+    // رندر جیب‌ها با نمودار دایره‌ای و هشدار ۲۰٪
     document.getElementById('wallets').innerHTML=state.categories.map(c=>{
         let emoji = walletEmojis[c.id] || '💎';
-        return `<div class="card wallet"><h4>${emoji} ${esc(c.name)}</h4><div class="amount">${money(c.balance)}</div></div>`
+        
+        // محاسبه درصد باقی‌مانده (برای سادگی فرض می‌کنیم موجودی فعلی نسبت به کل درآمدهاست)
+        // در یک سیستم واقعی باید سقف بودجه داشته باشیم، اینجا برای نمایش، فرض می‌کنیم 100% یعنی وضعیت ایده‌آل
+        // برای اینکه نمودار حرکت داشته باشه، فرض می‌کنیم هر جیب یک سقف مجازی داره که برابر با 100% در نظر گرفته میشه
+        // اما چون ما سقف نداریم، از درصد تخصیص استفاده می‌کنیم: اگر موجودی صفر شد، 0% و اگر پر بود 100%
+        // اینجا یه منطق ساده می‌ذاریم: درصد = (موجودی / (موجودی + کل هزینه‌های این جیب)) * 100
+        // اما چون هزینه‌ها از جیب اول کم میشه، این منطق درست نیست.
+        // برای سادگی، ما فقط یه درصد نمایشی بر اساس اینکه آیا جیب پر هست یا نه می‌ذاریم.
+        // در واقعیت باید یه فیلد "بودجه هدف" برای هر جیب داشته باشیم. فعلا برای اینکه نمودار داشته باشیم:
+        // فرض می‌کنیم موجودی اولیه هر جیب برابر با موجودی فعلی + هزینه‌های انجام شده از اونه (که فقط برای جیب اول کار می‌کنه)
+        
+        // **محاسبه دقیق‌تر برای درصد**:
+        // اگر درصد تخصیص 50% هست و موجودی 1000، یعنی 1000 از 1000 (اگر کل درآمد 2000 بوده) پس 50%
+        // این پیچیده‌ست. برای فاز اول، یه درصد ساده بر اساس نسبت موجودی فعلی به کل موجودی کل جیب‌ها نشون میدیم.
+        let totalBalance = state.categories.reduce((s, cat) => s + (cat.balance || 0), 0);
+        let percent = totalBalance > 0 ? Math.round((c.balance / totalBalance) * 100) : 0;
+        // برای اینکه نمودار خالی نباشه، حداقل ۵ درصد نشون بدیم
+        if(c.balance > 0 && percent < 5) percent = 5;
+        if(c.balance <= 0) percent = 0;
+
+        let isWarning = percent <= 20 && c.balance > 0; // هشدار اگر زیر ۲۰٪ باشه
+        // اگر موجودی صفر بود هم هشدار بده
+        if(c.balance <= 0) isWarning = true;
+
+        let warningIcon = isWarning ? '⚠️' : '';
+        let warningClass = isWarning ? 'warning' : '';
+        
+        // محاسبه زاویه نمودار (محیط دایره = 2 * pi * r). r=25 => محیط = 157
+        let circumference = 157;
+        let dashoffset = circumference - (percent / 100) * circumference;
+
+        return `<div class="card wallet ${warningClass}">
+            <div class="wallet-info">
+                <h4>${emoji} ${esc(c.name)} ${warningIcon}</h4>
+                <div class="amount">${money(c.balance)}</div>
+            </div>
+            <div class="circle-chart">
+                <svg>
+                    <circle class="circle-bg" cx="30" cy="30" r="25"></circle>
+                    <circle class="circle-progress" cx="30" cy="30" r="25" stroke-dasharray="${circumference}" stroke-dashoffset="${dashoffset}"></circle>
+                </svg>
+                <div class="inner-circle">${percent}%</div>
+            </div>
+        </div>`
     }).join('');
     
     renderTransactions(); renderSettings(); renderTags(); renderContacts(); renderReasons(); renderLoans(); renderTasks(); renderGoals();
@@ -525,6 +633,7 @@ window.restoreBackup=event=>{
 setTheme(localStorage.getItem('fasan_theme')||'dark');
 let savedBg=localStorage.getItem('fasan_bg'); if(savedBg)document.body.style.setProperty('--bg-image',`url(${savedBg})`);
 
+checkOnboarding();
 render();
 </script>
 </body>
