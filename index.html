@@ -44,6 +44,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 .btn:hover{border-color:var(--gold);color:var(--gold)}
 .btn.primary{background:linear-gradient(135deg, var(--gold), #b8860b);color:#111;border:none;box-shadow:0 4px 15px rgba(212,175,55,.3)}
 .btn.primary:hover{background:linear-gradient(135deg, #e5c158, var(--gold));color:#000}
+.btn.mini-gold{background:var(--gold);color:#111;padding:8px 12px;font-size:0.75rem;border:none;border-radius:8px;cursor:pointer;}
 .panel{display:none;opacity:0;transform:translateY(10px);transition:.3s ease}
 .panel.active{display:block;opacity:1;transform:translateY(0)}
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;height:70px;background:var(--glass);backdrop-filter:blur(15px);border-top:1px solid var(--line);display:flex;justify-content:space-around;z-index:100}
@@ -152,14 +153,15 @@ html{font-size:calc(16px * var(--font-scale,1))}
         <h3 style="margin-top:0;color:var(--gold)">ثبت تراکنش جدید</h3>
         <div class="form-grid">
          <div class="field"><label>نوع</label><select id="type"><option value="income">درآمد</option><option value="expense">هزینه</option></select></div>
-         <div class="field"><label>مبلغ (تومان)</label><input id="amount" type="text" placeholder="مثلاً ۵۰۰,۰۰۰" oninput="formatAmount(this)"></div>
+         <div class="field"><label>مبلغ (تومان)</label><input id="amount" type="text" inputmode="numeric" placeholder="مثلاً ۵۰۰,۰۰۰" oninput="formatAmount(this)"></div>
          
          <div class="field full">
              <label>تاریخ (شمسی)</label>
-             <div style="display:flex;gap:5px">
-                 <input id="dateYear" type="number" placeholder="سال (۱۴۰۳)" style="width:33%">
-                 <input id="dateMonth" type="number" placeholder="ماه (۱-۱۲)" min="1" max="12" style="width:33%">
-                 <input id="dateDay" type="number" placeholder="روز (۱-۳۱)" min="1" max="31" style="width:33%">
+             <div style="display:flex;gap:5px;align-items:center">
+                 <input id="dateYear" type="number" placeholder="سال" style="width:30%">
+                 <input id="dateMonth" type="number" placeholder="ماه" min="1" max="12" style="width:25%">
+                 <input id="dateDay" type="number" placeholder="روز" min="1" max="31" style="width:25%">
+                 <button type="button" class="btn mini-gold" onclick="fillTodayDate('date')">امروز</button>
              </div>
          </div>
          
@@ -194,7 +196,7 @@ html{font-size:calc(16px * var(--font-scale,1))}
                       <option value="taken">پول گرفتم (بدهکارم)</option>
                   </select>
                   </div>
-                  <div class="field"><label>مبلغ (تومان)</label><input id="loanAmount" type="text" placeholder="مثلاً ۱,۰۰۰,۰۰۰" oninput="formatAmount(this)"></div>
+                  <div class="field"><label>مبلغ (تومان)</label><input id="loanAmount" type="text" inputmode="numeric" placeholder="مثلاً ۱,۰۰۰,۰۰۰" oninput="formatAmount(this)"></div>
                   
                   <div class="field full">
                       <label>نام طرف حساب</label>
@@ -202,14 +204,19 @@ html{font-size:calc(16px * var(--font-scale,1))}
                       <input id="loanPerson" type="text" placeholder="نام جدید را اینجا تایپ کنید...">
                   </div>
                   
-                  <div class="field full"><label>بابت چه چیزی؟</label><input id="loanReason" type="text" placeholder="مثلاً خرید لپ‌تاپ..."></div>
+                  <div class="field full">
+                      <label>بابت چه چیزی؟</label>
+                      <div class="tags-container" id="reasonContainer" style="margin-bottom:5px"></div>
+                      <input id="loanReason" type="text" placeholder="مثلاً خرید لپ‌تاپ...">
+                  </div>
                   
                   <div class="field full">
                       <label>تاریخ (شمسی)</label>
-                      <div style="display:flex;gap:5px">
-                          <input id="loanYear" type="number" placeholder="سال (۱۴۰۳)" style="width:33%">
-                          <input id="loanMonth" type="number" placeholder="ماه (۱-۱۲)" min="1" max="12" style="width:33%">
-                          <input id="loanDay" type="number" placeholder="روز (۱-۳۱)" min="1" max="31" style="width:33%">
+                      <div style="display:flex;gap:5px;align-items:center">
+                          <input id="loanYear" type="number" placeholder="سال" style="width:30%">
+                          <input id="loanMonth" type="number" placeholder="ماه" min="1" max="12" style="width:25%">
+                          <input id="loanDay" type="number" placeholder="روز" min="1" max="31" style="width:25%">
+                          <button type="button" class="btn mini-gold" onclick="fillTodayDate('loan')">امروز</button>
                       </div>
                   </div>
                   
@@ -242,10 +249,11 @@ html{font-size:calc(16px * var(--font-scale,1))}
             <div class="field full"><input id="taskTitle" placeholder="عنوان کار"></div>
             <div class="field full">
                 <label>تاریخ (شمسی)</label>
-                <div style="display:flex;gap:5px">
-                    <input id="taskYear" type="number" placeholder="سال (۱۴۰۳)" style="width:33%">
-                    <input id="taskMonth" type="number" placeholder="ماه (۱-۱۲)" min="1" max="12" style="width:33%">
-                    <input id="taskDay" type="number" placeholder="روز (۱-۳۱)" min="1" max="31" style="width:33%">
+                <div style="display:flex;gap:5px;align-items:center">
+                    <input id="taskYear" type="number" placeholder="سال" style="width:30%">
+                    <input id="taskMonth" type="number" placeholder="ماه" min="1" max="12" style="width:25%">
+                    <input id="taskDay" type="number" placeholder="روز" min="1" max="31" style="width:25%">
+                    <button type="button" class="btn mini-gold" onclick="fillTodayDate('task')">امروز</button>
                 </div>
             </div>
             <div class="field"><input id="taskReminder" type="time"></div>
@@ -264,8 +272,8 @@ html{font-size:calc(16px * var(--font-scale,1))}
              <h3 style="margin-top:0;color:var(--gold)">هدف جدید</h3>
              <div class="form-grid">
                  <div class="field full"><label>عنوان هدف</label><input id="goalTitle" placeholder="مثلاً سفر به دبی"></div>
-                 <div class="field"><label>مبلغ کل (تومان)</label><input id="goalTarget" type="text" placeholder="۵۰,۰۰۰,۰۰۰" oninput="formatAmount(this)"></div>
-                 <div class="field"><label>پس‌انداز فعلی</label><input id="goalSaved" type="text" placeholder="۵,۰۰۰,۰۰۰" oninput="formatAmount(this)"></div>
+                 <div class="field"><label>مبلغ کل (تومان)</label><input id="goalTarget" type="text" inputmode="numeric" placeholder="۵۰,۰۰۰,۰۰۰" oninput="formatAmount(this)"></div>
+                 <div class="field"><label>پس‌انداز فعلی</label><input id="goalSaved" type="text" inputmode="numeric" placeholder="۵,۰۰۰,۰۰۰" oninput="formatAmount(this)"></div>
              </div>
              <div class="form-actions"><button class="btn primary" id="saveGoalBtn">افزودن هدف</button></div>
          </div>
@@ -318,7 +326,7 @@ html{font-size:calc(16px * var(--font-scale,1))}
   </div>
 </section>
 
-<footer>FASAN LUXURY EDITION · v2.6</footer>
+<footer>FASAN LUXURY EDITION · v2.7</footer>
 </div>
 
 <nav class="bottom-nav">
@@ -354,6 +362,8 @@ let customTags = JSON.parse(localStorage.getItem('fasan_tags')) || ['حقوق', 
 let selectedTag = '';
 let contacts = JSON.parse(localStorage.getItem('fasan_contacts')) || [];
 let selectedContact = '';
+let reasons = JSON.parse(localStorage.getItem('fasan_reasons')) || ['تعمیر ماشین', 'خرید لپ‌تاپ', 'وام'];
+let selectedReason = '';
 let loans = JSON.parse(localStorage.getItem('fasan_loans')) || [];
 let goals = JSON.parse(localStorage.getItem('fasan_goals')) || [];
 let tasks = JSON.parse(localStorage.getItem('fasan_tasks')) || [];
@@ -362,7 +372,13 @@ function load(){ try{ let raw=localStorage.getItem(KEY); let x=JSON.parse(raw); 
 function persist(){ localStorage.setItem(KEY,JSON.stringify(state)) }
 const fmt=n=>new Intl.NumberFormat('fa-IR').format(Math.round(n||0)); const money=n=>fmt(n)+' تومان';
 
-function formatAmount(input) { let val = input.value.replace(/,/g, ''); if(!isNaN(val) && val !== '') { input.value = Number(val).toLocaleString('en-US'); } }
+// اصلاح فرمت مبلغ
+function formatAmount(input) { 
+    let val = input.value.replace(/,/g, ''); 
+    if(!isNaN(val) && val !== '') { 
+        input.value = Number(val).toLocaleString('en-US'); 
+    } 
+}
 function getRawAmount(id) { return Number(document.getElementById(id).value.replace(/,/g, '')) }
 
 const persianDateFmt=new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{year:'numeric',month:'numeric',day:'numeric',timeZone:'UTC'});
@@ -373,6 +389,14 @@ function totals(){let income=0,expense=0;state.transactions.forEach(t=>t.type===
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 const walletEmojis = { survival: '🛡️', dopamine: '🎉', growth: '🚀', buffer: '⚓' };
+
+// دکمه "امروز"
+window.fillTodayDate = function(prefix) {
+    let t = getTodayJalali();
+    document.getElementById(prefix+'Year').value = t.year;
+    document.getElementById(prefix+'Month').value = t.month;
+    document.getElementById(prefix+'Day').value = t.day;
+}
 
 function render(){
     state.categories.forEach(c=>{if(typeof c.balance!=='number')c.balance=0});
@@ -388,7 +412,7 @@ function render(){
         return `<div class="card wallet"><h4>${emoji} ${esc(c.name)}</h4><div class="amount">${money(c.balance)}</div></div>`
     }).join('');
     
-    renderTransactions(); renderSettings(); renderTags(); renderContacts(); renderLoans(); renderTasks(); renderGoals();
+    renderTransactions(); renderSettings(); renderTags(); renderContacts(); renderReasons(); renderLoans(); renderTasks(); renderGoals();
 }
 
 function switchTab(id){document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));setTimeout(()=>document.getElementById(id).classList.add('active'), 50);document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.target===id))}
@@ -420,6 +444,9 @@ window.promptNewTag=()=>{let newTag=prompt("نام برچسب جدید:");if(new
 function renderContacts(){document.getElementById('contactsContainer').innerHTML = contacts.map(c=>`<button class="tag-btn ${selectedContact===c?'selected':''}" onclick="selectContact('${c}')">${esc(c)}</button>`).join('');}
 window.selectContact = c => { selectedContact = c; document.getElementById('loanPerson').value = c; renderContacts(); };
 
+function renderReasons(){document.getElementById('reasonContainer').innerHTML = reasons.map(r=>`<button class="tag-btn ${selectedReason===r?'selected':''}" onclick="selectReason('${r}')">${esc(r)}</button>`).join('');}
+window.selectReason = r => { selectedReason = r; document.getElementById('loanReason').value = r; renderReasons(); };
+
 document.getElementById('saveLoan').onclick=()=>{
     let type=document.getElementById('loanType').value,amount=getRawAmount('loanAmount'),person=document.getElementById('loanPerson').value.trim(),reason=document.getElementById('loanReason').value.trim(),time=document.getElementById('loanTime').value;
     let jy=Number(document.getElementById('loanYear').value)||getTodayJalali().year;
@@ -430,11 +457,12 @@ document.getElementById('saveLoan').onclick=()=>{
     
     if(!amount||!person||!date){alert('لطفا مبلغ، نام طرف و تاریخ را وارد کنید.');return}
     if(!contacts.includes(person)) { contacts.push(person); localStorage.setItem('fasan_contacts', JSON.stringify(contacts)); renderContacts(); }
+    if(reason && !reasons.includes(reason)) { reasons.push(reason); localStorage.setItem('fasan_reasons', JSON.stringify(reasons)); renderReasons(); }
 
     loans.push({id:crypto.randomUUID(),type,amount,person,reason,date,dateStr,time,status:'active',createdAt:Date.now()});
     localStorage.setItem('fasan_loans',JSON.stringify(loans));renderLoans();
     document.getElementById('loanAmount').value='';document.getElementById('loanPerson').value='';document.getElementById('loanReason').value='';document.getElementById('loanYear').value='';document.getElementById('loanMonth').value='';document.getElementById('loanDay').value='';
-    selectedContact = ''; renderContacts();
+    selectedContact = ''; selectedReason = ''; renderContacts(); renderReasons();
 };
 function renderLoans(){document.getElementById('loansList').innerHTML=loans.map(l=>`<div class="tx"><div><div class="tx-title">${esc(l.person)} ${l.status==='settled'?'(تسویه شده)':''}</div><div class="tx-meta">${l.type==='given'?'طلبکار':'بدهکار'} · ${esc(l.reason)} · ${l.dateStr} ${l.time}</div></div><div><div class="tx-amount ${l.type==='given'?'income':'expense'}">${fmt(l.amount)}</div>${l.status==='active'?`<button class="mini" onclick="settleLoan('${l.id}')">تسویه</button>`:''}<button class="mini" onclick="deleteLoan('${l.id}')">×</button></div></div>`).join('')||'<div class="empty">قرضی ثبت نشده.</div>'}
 window.settleLoan=id=>{let l=loans.find(x=>x.id===id);if(l)l.status='settled';localStorage.setItem('fasan_loans',JSON.stringify(loans));renderLoans()};
@@ -486,12 +514,12 @@ window.handleBgUpload=event=>{const file=event.target.files[0];if(file){const re
 window.removeBg=()=>{document.body.style.setProperty('--bg-image','none');localStorage.removeItem('fasan_bg')};
 
 window.downloadBackup=()=>{
-    let data={state,loans,goals,tasks,customTags,contacts,theme:document.body.className};
+    let data={state,loans,goals,tasks,customTags,contacts,reasons,theme:document.body.className};
     let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});let url=URL.createObjectURL(blob);
     let a=document.createElement('a');a.href=url;a.download=`fasan-backup-${getTodayJalali().year}-${padZero(getTodayJalali().month)}-${padZero(getTodayJalali().day)}.json`;a.click();
 };
 window.restoreBackup=event=>{
-    const file=event.target.files[0];if(file){const reader=new FileReader();reader.onload=e=>{try{let data=JSON.parse(e.target.result);if(data.state)localStorage.setItem(KEY,JSON.stringify(data.state));if(data.loans)localStorage.setItem('fasan_loans',JSON.stringify(data.loans));if(data.goals)localStorage.setItem('fasan_goals',JSON.stringify(data.goals));if(data.tasks)localStorage.setItem('fasan_tasks',JSON.stringify(data.tasks));if(data.customTags)localStorage.setItem('fasan_tags',JSON.stringify(data.customTags));if(data.contacts)localStorage.setItem('fasan_contacts',JSON.stringify(data.contacts));alert('بکاپ بازیابی شد! صفحه رفرش می‌شود.');location.reload()}catch(err){alert('فایل نامعتبر است.')}};reader.readAsText(file)}
+    const file=event.target.files[0];if(file){const reader=new FileReader();reader.onload=e=>{try{let data=JSON.parse(e.target.result);if(data.state)localStorage.setItem(KEY,JSON.stringify(data.state));if(data.loans)localStorage.setItem('fasan_loans',JSON.stringify(data.loans));if(data.goals)localStorage.setItem('fasan_goals',JSON.stringify(data.goals));if(data.tasks)localStorage.setItem('fasan_tasks',JSON.stringify(data.tasks));if(data.customTags)localStorage.setItem('fasan_tags',JSON.stringify(data.customTags));if(data.contacts)localStorage.setItem('fasan_contacts',JSON.stringify(data.contacts));if(data.reasons)localStorage.setItem('fasan_reasons',JSON.stringify(data.reasons));alert('بکاپ بازیابی شد! صفحه رفرش می‌شود.');location.reload()}catch(err){alert('فایل نامعتبر است.')}};reader.readAsText(file)}
 };
 
 setTheme(localStorage.getItem('fasan_theme')||'dark');
