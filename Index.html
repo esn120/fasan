@@ -68,20 +68,39 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 .hero .total{font-size:2rem;font-weight:900;direction:ltr;text-align:right;color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 4px 20px rgba(0,0,0,.2)}
-
-/* استایل جدید کارت جیب‌ها */
-.wallet { position: relative; display: flex; justify-content: space-between; align-items: center; }
-.wallet-info h4 { margin: 0 0 8px 0; font-size: 0.9rem; }
-.wallet-info .amount { font-size: 1.1rem; font-weight: 900; direction: ltr; }
+./* استایل جدید کارت جیب‌ها با استوانه آب */
+.wallet { position: relative; display: flex; justify-content: space-between; align-items: center; padding: 15px 18px; }
+.wallet-info { flex: 1; }
+.wallet-info h4 { margin: 0 0 8px 0; font-size: 0.85rem; color: var(--ink); }
+.wallet-info .amount { font-size: 1rem; font-weight: 900; direction: ltr; }
 .wallet.warning { border-color: var(--danger); box-shadow: 0 0 15px rgba(229,57,53,0.2); }
 .wallet.warning .amount { color: var(--danger); }
-.circle-chart { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; }
-.circle-chart .inner-circle { width: 46px; height: 46px; border-radius: 50%; background: var(--panel); display: flex; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: bold; z-index: 1; direction: ltr; }
-.circle-chart svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-.circle-chart circle { fill: none; stroke-width: 7; stroke-linecap: round; }
-.circle-bg { stroke: var(--line); }
-.circle-progress { stroke: var(--gold); transition: stroke-dasharray 0.5s ease; }
-.wallet.warning .circle-progress { stroke: var(--danger); }
+
+/* استوانه */
+.cylinder-tube {
+    width: 32px; height: 60px; 
+    background: var(--bg); border: 2px solid var(--line); border-radius: 16px;
+    position: relative; overflow: hidden; display: flex; align-items: flex-end;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+}
+.cylinder-fluid {
+    width: 100%; 
+    background: linear-gradient(180deg, #f9d976 0%, var(--gold) 100%);
+    transition: height 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+}
+/* افکت موج روی سطح آب */
+.cylinder-fluid::before {
+    content: ''; position: absolute; top: -4px; left: 0; width: 100%; height: 8px;
+    background: #fff; opacity: 0.3; border-radius: 50%;
+    animation: wave 2s infinite linear;
+}
+@keyframes wave {
+    0% { transform: translateX(-50%) scaleY(0.5); }
+    50% { transform: translateX(50%) scaleY(1); }
+    100% { transform: translateX(-50%) scaleY(0.5); }
+}
+.wallet.warning .cylinder-fluid { background: linear-gradient(180deg, #ff8a80 0%, var(--danger) 100%); }
 
 .stat-label{font-size:.75rem;color:var(--muted)}
 .stat-value{font-size:1.25rem;font-weight:900;margin:12px 0 5px;direction:ltr;color:var(--ink)}
@@ -450,46 +469,37 @@ function render(){
     document.getElementById('available').textContent=fmt(t.balance);
     document.getElementById('txCount').textContent=fmt(state.transactions.length);
     
-    document.getElementById('wallets').innerHTML=state.categories.map(c=>{
-        let emoji = walletEmojis[c.id] || '💎';
-        
-        // محاسبه درصد: موجودی فعلی نسبت به سقف شناور
-        let percent = 0;
-        if (c.limit > 0) {
-            percent = Math.round((c.balance / c.limit) * 100);
-            if(percent > 100) percent = 100; // اگر بیشتر از سقف شد، 100 نشون بده
-        } else if (c.balance > 0) {
-            percent = 100; // اگر سقفی تعریف نشده ولی پول داره
-        }
-        
-        // اگر موجودی منفی یا صفر شد
-        if (c.balance <= 0) percent = 0;
+// رندر جیب‌ها با استوانه آب و هشدار ۲۰٪
+document.getElementById('wallets').innerHTML=state.categories.map(c=>{
+    let emoji = walletEmojis[c.id] || '💎';
+    
+    // محاسبه درصد (موجودی فعلی نسبت به سقف شناور)
+    let percent = 0;
+    if (c.limit > 0) {
+        percent = Math.round((c.balance / c.limit) * 100);
+        if(percent > 100) percent = 100;
+    } else if (c.balance > 0) {
+        percent = 100;
+    }
+    if (c.balance <= 0) percent = 0;
 
-        // هشدار اگر زیر ۲۰٪ باشه
-        let isWarning = percent <= 20 && c.balance > 0;
-        if(c.balance <= 0) isWarning = true;
+    // هشدار اگر زیر ۲۰٪ باشه
+    let isWarning = percent <= 20 && c.balance > 0;
+    if(c.balance <= 0) isWarning = true;
 
-        let warningIcon = isWarning ? '⚠️' : '';
-        let warningClass = isWarning ? 'warning' : '';
-        
-        // محیط دایره: 2 * 3.14 * 25 = 157
-        let circumference = 157;
-        let dashoffset = circumference - (percent / 100) * circumference;
+    let warningIcon = isWarning ? '⚠️' : '';
+    let warningClass = isWarning ? 'warning' : '';
 
-        return `<div class="card wallet ${warningClass}">
-            <div class="wallet-info">
-                <h4>${emoji} ${esc(c.name)} ${warningIcon}</h4>
-                <div class="amount">${money(c.balance)}</div>
-            </div>
-            <div class="circle-chart">
-                <svg>
-                    <circle class="circle-bg" cx="30" cy="30" r="25"></circle>
-                    <circle class="circle-progress" cx="30" cy="30" r="25" stroke-dasharray="${circumference}" stroke-dashoffset="${dashoffset}"></circle>
-                </svg>
-                <div class="inner-circle">${percent}%</div>
-            </div>
-        </div>`
-    }).join('');
+    return `<div class="card wallet ${warningClass}">
+        <div class="wallet-info">
+            <h4>${emoji} ${esc(c.name)} ${warningIcon} <span style="font-size:0.65rem; color:var(--muted); margin-right:5px">${percent}%</span></h4>
+            <div class="amount">${money(c.balance)}</div>
+        </div>
+        <div class="cylinder-tube">
+            <div class="cylinder-fluid" style="height: ${percent}%;"></div>
+        </div>
+    </div>`
+}).join('');
     
     renderTransactions(); renderSettings(); renderTags(); renderContacts(); renderReasons(); renderLoans(); renderTasks(); renderGoals();
 }
