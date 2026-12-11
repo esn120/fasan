@@ -315,7 +315,15 @@ html{font-size:calc(16px * var(--font-scale,1))}
          </div>
          <div class="grid" id="goalsList" style="margin-top:15px"></div>
     </div>
-</section>
+<div class="card" style="margin-top:15px">
+    <h3 style="margin-top:0;color:var(--gold)">راهنمای استفاده از جیب‌ها</h3>
+    <div style="font-size:0.85rem; line-height:2; color:var(--muted)">
+        <div><b style="color:var(--ink)">🛡️ بقا:</b> هزینه‌های اصلی زندگی مثل خوراک، پوشاک، اجاره و قبض‌ها.</div>
+        <div><b style="color:var(--ink)">🎉 دوپامین:</b> تفریح، رستوران، خریدهای غیرضروری، سفر و لذت‌های زندگی.</div>
+        <div><b style="color:var(--ink)">🚀 رشد و سرمایه‌گذاری:</b> کلاس، کتاب، خرید سهام، صندوق‌های سرمایه‌گذاری و پس‌انداز بلندمدت.</div>
+        <div><b style="color:var(--ink)">⚓ ضربه‌گیر:</b> صندوق اضطراری برای روز مبادا، هزینه‌های ناگهانی، بیمه.</div>
+    </div>
+</div></section>
 
 <section class="panel" id="settings">
   <div class="settings-layout">
@@ -420,7 +428,15 @@ window.fillTodayDate = function(prefix) {
     document.getElementById(prefix+'Year').value = t.year;
     document.getElementById(prefix+'Month').value = t.month;
     document.getElementById(prefix+'Day').value = t.day;
+}// تنظیم فرمت روز هفته
+const persianWeekdayFmt = new Intl.DateTimeFormat('fa-IR', { weekday: 'long' });
+function getWeekdayName(iso) {
+    if(!iso) return '';
+    const [y,m,d] = iso.split('-').map(Number);
+    return persianWeekdayFmt.format(new Date(Date.UTC(y,m-1,d,12)));
 }
+
+const fmt=n=>new Intl.NumberFormat('fa-IR').format(Math.round(n||0));
 const fmt=n=>new Intl.NumberFormat('fa-IR').format(Math.round(n||0)); const money=n=>fmt(n)+' تومان';
 function formatAmount(input) { let val = input.value.replace(/,/g, ''); if(!isNaN(val) && val !== '') { input.value = Number(val).toLocaleString('en-US'); } }
 function getRawAmount(id) { return Number(document.getElementById(id).value.replace(/,/g, '')) }
@@ -498,8 +514,7 @@ function renderTransactions(){
         <div class="tx"><div><div class="tx-title">${esc(t.note||t.tag||'تراکنش')}</div><div class="tx-meta">${esc(t.tag||'بدون برچسب')} · ${t.dateStr} ${t.categoryName ? '· از '+t.categoryName : ''}</div></div><div><div class="tx-amount ${t.type}">${t.type==='income'?'+':'−'} ${fmt(t.amount)}</div><button class="mini" onclick="deleteTx('${t.id}')">×</button></div></div>
     `).join('')||'<div class="empty">خالی</div>';
     document.getElementById('historyCount').textContent=fmt(sorted.length)+' مورد';
-}
-
+}<div class="tx-meta">${esc(t.tag||'بدون برچسب')} · ${t.dateStr} (${getWeekdayName(t.date)}) ${t.categoryName ? '· از '+t.categoryName : ''}</div>
 document.getElementById('saveTx').onclick=()=>{
     let type=document.getElementById('type').value,amount=getRawAmount('amount'),note=document.getElementById('note').value.trim();
     let tag=document.getElementById('tagSelect').value;
