@@ -315,15 +315,16 @@ html{font-size:calc(16px * var(--font-scale,1))}
          </div>
          <div class="grid" id="goalsList" style="margin-top:15px"></div>
     </div>
-<div class="card" style="margin-top:15px">
-    <h3 style="margin-top:0;color:var(--gold)">راهنمای استفاده از جیب‌ها</h3>
-    <div style="font-size:0.85rem; line-height:2; color:var(--muted)">
-        <div><b style="color:var(--ink)">🛡️ بقا:</b> هزینه‌های اصلی زندگی مثل خوراک، پوشاک، اجاره و قبض‌ها.</div>
-        <div><b style="color:var(--ink)">🎉 دوپامین:</b> تفریح، رستوران، خریدهای غیرضروری، سفر و لذت‌های زندگی.</div>
-        <div><b style="color:var(--ink)">🚀 رشد و سرمایه‌گذاری:</b> کلاس، کتاب، خرید سهام، صندوق‌های سرمایه‌گذاری و پس‌انداز بلندمدت.</div>
-        <div><b style="color:var(--ink)">⚓ ضربه‌گیر:</b> صندوق اضطراری برای روز مبادا، هزینه‌های ناگهانی، بیمه.</div>
+    <div class="card" style="margin-top:15px">
+        <h3 style="margin-top:0;color:var(--gold)">راهنمای استفاده از جیب‌ها</h3>
+        <div style="font-size:0.85rem; line-height:2; color:var(--muted)">
+            <div><b style="color:var(--ink)">🛡️ بقا:</b> هزینه‌های اصلی زندگی مثل خوراک، پوشاک، اجاره و قبض‌ها.</div>
+            <div><b style="color:var(--ink)">🎉 دوپامین:</b> تفریح، رستوران، خریدهای غیرضروری، سفر و لذت‌های زندگی.</div>
+            <div><b style="color:var(--ink)">🚀 رشد و سرمایه‌گذاری:</b> کلاس، کتاب، خرید سهام، صندوق‌های سرمایه‌گذاری و پس‌انداز بلندمدت.</div>
+            <div><b style="color:var(--ink)">⚓ ضربه‌گیر:</b> صندوق اضطراری برای روز مبادا، هزینه‌های ناگهانی، بیمه.</div>
+        </div>
     </div>
-</div></section>
+</section>
 
 <section class="panel" id="settings">
   <div class="settings-layout">
@@ -379,7 +380,7 @@ html{font-size:calc(16px * var(--font-scale,1))}
   </div>
 </section>
 
-<footer>FASAN LUXURY EDITION · v4.0</footer>
+<footer>FASAN LUXURY EDITION · v4.1</footer>
 </div>
 
 <nav class="bottom-nav">
@@ -428,7 +429,8 @@ window.fillTodayDate = function(prefix) {
     document.getElementById(prefix+'Year').value = t.year;
     document.getElementById(prefix+'Month').value = t.month;
     document.getElementById(prefix+'Day').value = t.day;
-  {\\ تنظیم فرمت روز هفته
+}
+
 const persianWeekdayFmt = new Intl.DateTimeFormat('fa-IR', { weekday: 'long' });
 function getWeekdayName(iso) {
     if(!iso) return '';
@@ -510,10 +512,11 @@ function renderTxCategories() {
 function renderTransactions(){
     let sorted=[...state.transactions].sort((a,b)=>b.createdAt-a.createdAt);
     document.getElementById('historyList').innerHTML=sorted.map(t=>`
-        <div class="tx"><div><div class="tx-title">${esc(t.note||t.tag||'تراکنش')}</div><div class="tx-meta">${esc(t.tag||'بدون برچسب')} · ${t.dateStr} ${t.categoryName ? '· از '+t.categoryName : ''}</div></div><div><div class="tx-amount ${t.type}">${t.type==='income'?'+':'−'} ${fmt(t.amount)}</div><button class="mini" onclick="deleteTx('${t.id}')">×</button></div></div>
+        <div class="tx"><div><div class="tx-title">${esc(t.note||t.tag||'تراکنش')}</div><div class="tx-meta">${esc(t.tag||'بدون برچسب')} · ${t.dateStr} (${getWeekdayName(t.date)}) ${t.categoryName ? '· از '+t.categoryName : ''}</div></div><div><div class="tx-amount ${t.type}">${t.type==='income'?'+':'−'} ${fmt(t.amount)}</div><button class="mini" onclick="deleteTx('${t.id}')">×</button></div></div>
     `).join('')||'<div class="empty">خالی</div>';
     document.getElementById('historyCount').textContent=fmt(sorted.length)+' مورد';
-}<div class="tx-meta">${esc(t.tag||'بدون برچسب')} · ${t.dateStr} (${getWeekdayName(t.date)}) ${t.categoryName ? '· از '+t.categoryName : ''}</div>
+}
+
 document.getElementById('saveTx').onclick=()=>{
     let type=document.getElementById('type').value,amount=getRawAmount('amount'),note=document.getElementById('note').value.trim();
     let tag=document.getElementById('tagSelect').value;
@@ -548,7 +551,7 @@ document.getElementById('saveTx').onclick=()=>{
     state.transactions.push(tx);persist();clearTxForm();render();switchTab('home');
 };
 function clearTxForm(){document.getElementById('amount').value='';document.getElementById('note').value='';document.getElementById('dateYear').value='';document.getElementById('dateMonth').value='';document.getElementById('dateDay').value='';document.getElementById('type').value='income';document.getElementById('txCategoryField').style.display='none';}
-window.window.deleteTx = function(id) {
+window.deleteTx = function(id) {
     if(!confirm('مطمئنی می‌خوای حذف کنی؟ با این کار اثر مالی این تراکنش روی جیب‌ها خنثی میشه.')) return;
     
     let t = state.transactions.find(x => x.id === id);
@@ -605,8 +608,6 @@ document.getElementById('reasonSelect').onchange = function() {
         document.getElementById('loanReason').value = this.value;
     }
 };
-
-window.toggleLoanCategory = function() {}
 
 document.getElementById('saveLoan').onclick=()=>{
     let type=document.getElementById('loanType').value;
