@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a1713">
+<title>فاسان | مدیریت هوشمند آسان</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="fasan-logo-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg: #0a1713; --panel: #12241e; --ink: #e8f5e9; --muted: #7a9b8a; --line: #1e3a2f; 
+  --gold: #d4af37; --emerald: #1D6651; --glass: rgba(18,36,30,0.9); --bg-image: none;
+  --danger: #e53935;
+}
+body.light{ --bg: #f4f7f5; --panel: #ffffff; --ink: #1a1a1a; --muted: #667a70; --line: #d4e0d8; --gold: #b8860b; --emerald: #2e7d32; --glass: rgba(255,255,255,0.9); }
+body.emerald{ --bg: #061a12; --panel: #0d2b1e; --ink: #e8f5e9; --muted: #81c784; --line: #1b5e20; --gold: #ffd54f; --emerald: #4caf50; --glass: rgba(13,43,30,0.9); }
+*{box-sizing:border-box}
+body{
+  margin:0;background-color:var(--bg);color:var(--ink);font-family:'Vazirmatn',Tahoma,sans-serif;
+  background-image:var(--bg-image); background-size: cover; background-position: center; background-attachment: fixed;
+  transition:.3s;padding-bottom:80px;
+}
+body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background:var(--bg);opacity:.88;z-index:-1}
+
+/* اسلایدر */
+#onboarding-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); z-index: 9999; display: none; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.5s ease; padding: 20px; background-image: radial-gradient(circle at 50% 50%, rgba(212,175,55,0.1) 0%, transparent 60%); }
+#onboarding-overlay.show { display: flex; }
+.onboarding-card { background: var(--glass); backdrop-filter: blur(20px); border: 1px solid var(--line); border-radius: 24px; width: 100%; max-width: 400px; padding: 40px 30px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.5); position: relative; overflow: hidden; }
+.onboarding-icon { font-size: 4rem; margin-bottom: 20px; display: block; animation: float 3s infinite ease-in-out; }
+@keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
+.onboarding-title { font-size: 1.5rem; font-weight: 900; color: var(--gold); margin-bottom: 15px; }
+.onboarding-text { font-size: 0.95rem; color: var(--muted); line-height: 1.8; margin-bottom: 30px; }
+.onboarding-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, var(--gold), #b8860b); color: #111; border: none; border-radius: 12px; font-weight: 900; font-size: 1rem; cursor: pointer; transition: 0.3s; }
+.onboarding-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(212,175,55,0.3); }
+.skip-btn { position: absolute; top: 20px; left: 20px; background: transparent; border: none; color: var(--muted); font-size: 0.8rem; cursor: pointer; font-family: inherit; }
+.skip-btn:hover { color: var(--gold); }
+.slide { display: none; animation: fadeIn 0.5s ease; }
+.slide.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.app{max-width:1280px;margin:auto;padding:22px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:15px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:56px;height:56px;border-radius:16px;background:linear-gradient(145deg,#111,#1e3a2f);display:grid;place-items:center;box-shadow:0 0 15px rgba(212,175,55,.3);border:1px solid var(--gold);padding:4px;overflow:hidden;animation:glow 3s infinite alternate}
+@keyframes glow{from{box-shadow:0 0 5px var(--gold)}to{box-shadow:0 0 25px var(--gold)}}
+.logo img{width:100%;height:100%;object-fit:contain}
+.brand h1{font-weight:900;font-size:1.5rem;margin:0;color:var(--gold)}
+.brand small{display:block;color:var(--muted);font-size:.75rem;margin-top:5px}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{padding:10px 18px;border-radius:12px;background:var(--panel);color:var(--ink);border:1px solid var(--line);font-size:.85rem;font-weight:700;transition:.3s;cursor:pointer;font-family:inherit}
+.btn:hover{border-color:var(--gold);color:var(--gold)}
+.btn.primary{background:linear-gradient(135deg, var(--gold), #b8860b);color:#111;border:none;box-shadow:0 4px 15px rgba(212,175,55,.3)}
+.btn.primary:hover{background:linear-gradient(135deg, #e5c158, var(--gold));color:#000}
+.btn.mini-gold{background:var(--gold);color:#111;padding:8px 12px;font-size:0.75rem;border:none;border-radius:8px;cursor:pointer;}
+.btn.danger{background:transparent;color:var(--danger);border:1px solid var(--danger);}
+.btn.danger:hover{background:var(--danger);color:#fff;}
+.panel{display:none;opacity:0;transform:translateY(10px);transition:.3s ease}
+.panel.active{display:block;opacity:1;transform:translateY(0)}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:70px;background:var(--glass);backdrop-filter:blur(15px);border-top:1px solid var(--line);display:flex;justify-content:space-around;z-index:100}
+.nav-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:transparent;color:var(--muted);width:25%;height:100%;transition:.3s;border:none;cursor:pointer}
+.nav-item svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:.3s}
+.nav-item span{font-size:.7rem;font-weight:700}
+.nav-item.active{color:var(--gold)}
+.nav-item.active svg{transform:translateY(-3px) scale(1.1);stroke-width:2.5}
+.hero{background:linear-gradient(135deg,rgba(29,102,81,.4),rgba(10,23,19,.8));border:1px solid var(--emerald);color:var(--ink);border-radius:24px;padding:25px 28px;display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.hero h2{margin:0 0 9px;font-size:1.3rem;color:var(--gold)}
+.hero p{margin:0;color:#c8e6c9;font-size:.85rem}
+.hero .total{font-size:2rem;font-weight:900;direction:ltr;text-align:right;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 4px 20px rgba(0,0,0,.2)}
+
+/* استایل جیب‌ها و استوانه آب */
+.wallet { position: relative; display: flex; justify-content: space-between; align-items: center; padding: 15px 18px; }
+.wallet-info { flex: 1; }
+.wallet-info h4 { margin: 0 0 8px 0; font-size: 0.85rem; color: var(--ink); }
+.wallet-info .amount { font-size: 1rem; font-weight: 900; direction: ltr; }
+.wallet.warning { border-color: var(--danger); box-shadow: 0 0 15px rgba(229,57,53,0.2); }
+.wallet.warning .amount { color: var(--danger); }
+.cylinder-tube { width: 32px; height: 60px; background: var(--bg); border: 2px solid var(--line); border-radius: 16px; position: relative; overflow: hidden; display: flex; align-items: flex-end; box-shadow: inset 0 0 10px rgba(0,0,0,0.5); }
+.cylinder-fluid { width: 100%; background: linear-gradient(180deg, #f9d976 0%, var(--gold) 100%); transition: height 0.8s cubic-bezier(0.4, 0, 0.2, 1); position: relative; }
+.cylinder-fluid::before { content: ''; position: absolute; top: -4px; left: 0; width: 100%; height: 8px; background: #fff; opacity: 0.3; border-radius: 50%; animation: wave 2s infinite linear; }
+@keyframes wave { 0% { transform: translateX(-50%) scaleY(0.5); } 50% { transform: translateX(50%) scaleY(1); } 100% { transform: translateX(-50%) scaleY(0.5); } }
+.wallet.warning .cylinder-fluid { background: linear-gradient(180deg, #ff8a80 0%, var(--danger) 100%); }
+
+/* برچسب‌ها و منوهای کشویی */
+.stat-label{font-size:.75rem;color:var(--muted)}
+.stat-value{font-size:1.25rem;font-weight:900;margin:12px 0 5px;direction:ltr;color:var(--ink)}
+.section-title{display:flex;justify-content:space-between;margin:26px 2px 13px}
+.section-title h3{margin:0;font-size:1.1rem;color:var(--gold)}
+.content{display:grid;grid-template-columns:1.35fr .85fr;gap:15px;margin-top:17px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field label{display:block;font-size:.75rem;color:var(--muted);margin:0 0 7px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:12px;border-radius:12px;font-family:inherit;outline:none;transition:.2s}
+.field input:focus, .field select:focus{border-color:var(--gold)}
+.field.full{grid-column:1/-1}
+.form-actions{display:flex;gap:10px;margin-top:15px}
+.notice{font-size:.7rem;color:var(--muted);margin-top:10px;line-height:1.6}
+
+.transaction-list{display:flex;flex-direction:column}
+.tx{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)}
+.tx-title{font-size:.85rem;font-weight:700}
+.tx-meta{font-size:.7rem;color:var(--muted);margin-top:4px}
+.tx-amount{font-size:.9rem;font-weight:900;direction:ltr}
+.income{color:#4caf50}.expense{color:#f44336}
+.mini{background:transparent;color:var(--muted);padding:4px;font-size:.9rem;border:none;cursor:pointer}
+.mini:hover{color:var(--gold)}
+.tabs{display:flex;gap:10px;margin-bottom:15px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.tab-btn{background:transparent;border:none;color:var(--muted);font-size:.9rem;font-weight:bold;cursor:pointer;padding:5px 10px;font-family:inherit}
+.tab-btn.active{color:var(--gold);border-bottom:2px solid var(--gold)}
+.inner-panel{display:none}
+.inner-panel.active{display:block}
+.settings-layout{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.category-row{display:grid;grid-template-columns:1.2fr .6fr .7fr auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.category-row input{width:100%;padding:9px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit}
+.empty{text-align:center;padding:24px;color:var(--muted);font-size:.8rem}
+footer{text-align:center;color:var(--muted);font-size:.7rem;padding:30px 0}
+.planner-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.task-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.task-form .full{grid-column:1/-1}
+.task-form input,.task-form select,.task-form textarea{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:11px;border-radius:10px;font-family:inherit}
+.task-item{display:flex;justify-content:space-between;padding:14px;margin:9px 0;border:1px solid var(--line);border-radius:15px;background:var(--panel)}
+.task-action{padding:8px 12px;border-radius:9px;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-size:.75rem;cursor:pointer;font-family:inherit}
+.progress-bar{width:100%;height:8px;background:var(--line);border-radius:10px;overflow:hidden;margin-top:10px}
+.progress-fill{height:100%;background:var(--gold);width:0%;transition:width .5s ease}
+.theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.theme-btn{padding:15px;border-radius:12px;border:2px solid transparent;cursor:pointer;text-align:center;font-weight:bold;font-size:.8rem;font-family:inherit}
+.theme-btn.dark{background:#0a1713;color:#d4af37;border:1px solid #1e3a2f}
+.theme-btn.light{background:#f4f7f5;color:#1b5e20;border:1px solid #d4e0d8}
+.theme-btn.emerald{background:#061a12;color:#ffd54f;border:1px solid #1b5e20}
+.theme-btn.active{border-color:var(--gold)}
+html{font-size:calc(16px * var(--font-scale,1))}
+@media(max-width:850px){.grid,.settings-layout,.planner-grid,.content{grid-template-columns:1fr}}
+@media(max-width:520px){.app{padding:13px}.hero{flex-direction:column;align-items:flex-start;gap:15px}.grid{grid-template-columns:repeat(2,1fr);gap:9px}.card{padding:14px}.brand h1{font-size:1.2rem}.actions .btn{padding:8px 12px;font-size:.75rem}.form-grid{grid-template-columns:1fr}.task-form{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="dark">
+
+<div id="onboarding-overlay">
+    <div class="onboarding-card">
+        <button class="skip-btn" onclick="closeOnboarding()">رد کردن</button>
+        <div class="slide active" id="slide-1"><span class="onboarding-icon">💎</span><div class="onboarding-title">به فاسان خوش آمدی</div><div class="onboarding-text">اینجا جاییه که ثروتت رو تقسیم می‌کنی. با جیب‌های بقا، رشد و دوپامین، مسیر مالی‌ات رو هموار کن.</div><button class="onboarding-btn" onclick="nextSlide(2)">بعدی</button></div>
+        <div class="slide" id="slide-2"><span class="onboarding-icon">🤝</span><div class="onboarding-title">حساب و کتاب با رفقا</div><div class="onboarding-text">با دفترچه قرض‌ها، دقیقاً می‌دونی چقدر طلبکاری و چقدر بدهکار. مخاطبین پرکاربردت هم همیشه ذخیره می‌شن.</div><button class="onboarding-btn" onclick="nextSlide(3)">بعدی</button></div>
+        <div class="slide" id="slide-3"><span class="onboarding-icon">🎯</span><div class="onboarding-title">آینده‌ات رو بساز</div><div class="onboarding-text">اهداف مالیت رو تعیین کن، درصد پیشرفتت رو ببین و برای رسیدن بهشون قدم برداری. وقتشه شروع کنیم!</div><button class="onboarding-btn" onclick="closeOnboarding()">شروع مدیریت هوشمند آسان</button></div>
+    </div>
+</div>
+
+<div class="app">
+<header>
+ <div class="brand">
+  <div class="logo"><img src="fasan-logo-192.png" alt="F" onerror="this.style.display='none'"></div>
+  <div><h1>فاسان <span style="font-size:0.75rem;color:var(--muted)">FASAN</span></h1><small>مدیریت هوشمند آسان</small></div>
+ </div>
+ <div class="actions">
+   <button class="btn" onclick="switchTab('settings')">⚙ تنظیمات</button>
+   <button class="btn primary" onclick="switchTab('transactions')">＋ ثبت</button>
+ </div>
+</header>
+
+<section class="panel active" id="home">
+  <section class="hero">
+   <div><h2>مسیر ثروت تو روشن است</h2><p>هر درآمد، یک قدم به سوی آزادی مالی.</p></div>
+   <div><div class="total" id="netWorth">۰ تومان</div></div>
+  </section>
+  <div class="grid">
+   <div class="card"><div class="stat-label">کل درآمد</div><div class="stat-value" id="totalIncome">۰</div></div>
+   <div class="card"><div class="stat-label">کل هزینه</div><div class="stat-value" id="totalExpense">۰</div></div>
+   <div class="card"><div class="stat-label">موجودی کل</div><div class="stat-value" id="available" style="color:var(--gold)">۰</div></div>
+   <div class="card"><div class="stat-label">تراکنش‌ها</div><div class="stat-value" id="txCount">۰</div></div>
+  </div>
+  <div class="section-title"><h3>جیب‌های ثروت</h3></div>
+  <div class="grid" id="wallets"></div>
+</section>
+
+<section class="panel" id="transactions">
+  <div class="tabs">
+      <button class="tab-btn active" onclick="switchInnerTab('tx-inner', event)">تراکنش‌های روزانه</button>
+      <button class="tab-btn" onclick="switchInnerTab('loans-inner', event)">دفترچه قرض‌ها</button>
+  </div>
+
+  <div class="inner-panel active" id="tx-inner">
+      <div class="content">
+       <div class="card">
+        <h3 style="margin-top:0;color:var(--gold)">ثبت تراکنش جدید</h3>
+        <div class="form-grid">
+         <div class="field"><label>نوع</label><select id="type" onchange="toggleTxCategory()"><option value="income">درآمد</option><option value="expense">هزینه</option></select></div>
+         <div class="field"><label>مبلغ (تومان)</label><input id="amount" type="text" inputmode="numeric" placeholder="مثلاً ۵۰۰,۰۰۰" oninput="formatAmount(this)"></div>
+         
+         <div class="field full" id="txCategoryField" style="display:none">
+             <label>برداشت از جیب:</label>
+             <select id="txCategory"></select>
+         </div>
+         
+         <div class="field full">
+             <label>تاریخ (شمسی)</label>
+             <div style="display:flex;gap:5px;align-items:center">
+                 <input id="dateYear" type="number" placeholder="سال" style="width:30%">
+                 <input id="dateMonth" type="number" placeholder="ماه" min="1" max="12" style="width:25%">
+                 <input id="dateDay" type="number" placeholder="روز" min="1" max="31" style="width:25%">
+                 <button type="button" class="btn mini-gold" onclick="fillTodayDate('date')">امروز</button>
+             </div>
+         </div>
+         
+         <div class="field full">
+            <label>برچسب (دسته‌بندی)</label>
+            <select id="tagSelect"></select>
+         </div>
+         <div class="field full"><label>توضیحات (اختیاری)</label><input id="note" type="text" placeholder="جزییات..."></div>
+        </div>
+        <div class="form-actions"><button class="btn primary" id="saveTx">ثبت</button></div>
+       </div>
+       <div class="card" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;">
+           <h3 style="color:var(--gold)">مدیریت ثروت</h3>
+           <p style="font-size:0.85rem;color:var(--muted);line-height:1.8">با ثبت دقیق درآمدها و هزینه‌ها، دید بهتری نسبت به جریان نقدی خود پیدا می‌کنید.</p>
+       </div>
+      </div>
+      <div class="card" style="margin-top:15px">
+       <div class="section-title" style="margin-top:0"><h3>تاریخچه</h3><span id="historyCount" style="color:var(--muted);font-size:0.8rem"></span></div>
+       <div id="historyList" class="transaction-list"></div>
+      </div>
+  </div>
+
+  <div class="inner-panel" id="loans-inner">
+      <div class="content">
+          <div class="card">
+              <h3 style="margin-top:0;color:var(--gold)">ثبت قرض جدید</h3>
+              <div class="form-grid">
+                  <div class="field"><label>نوع قرض</label>
+                  <select id="loanType" onchange="toggleLoanCategory()">
+                      <option value="given">پول دادم (طلبکارم)</option>
+                      <option value="taken">پول گرفتم (بدهکارم)</option>
+                  </select>
+                  </div>
+                  <div class="field"><label>مبلغ (تومان)</label><input id="loanAmount" type="text" inputmode="numeric" placeholder="مثلاً ۱,۰۰۰,۰۰۰" oninput="formatAmount(this)"></div>
+                  
+                  <div class="field full">
+                      <label>نام طرف حساب</label>
+                      <select id="personSelect"></select>
+                      <input id="loanPerson" type="text" placeholder="نام جدید..." style="margin-top:5px">
+                  </div>
+                  
+                  <div class="field full">
+                      <label>بابت چه چیزی؟</label>
+                      <select id="reasonSelect"></select>
+                      <input id="loanReason" type="text" placeholder="مورد جدید..." style="margin-top:5px">
+                  </div>
+                  
+                  <div class="field full">
+                      <label>تاریخ (شمسی)</label>
+                      <div style="display:flex;gap:5px;align-items:center">
+                          <input id="loanYear" type="number" placeholder="سال" style="width:30%">
+                          <input id="loanMonth" type="number" placeholder="ماه" min="1" max="12" style="width:25%">
+                          <input id="loanDay" type="number" placeholder="روز" min="1" max="31" style="width:25%">
+                          <button type="button" class="btn mini-gold" onclick="fillTodayDate('loan')">امروز</button>
+                      </div>
+                  </div>
+                  
+                  <div class="field"><label>ساعت</label><input id="loanTime" type="time"></div>
+              </div>
+              <div class="form-actions"><button class="btn primary" id="saveLoan">ثبت قرض</button></div>
+          </div>
+          <div class="card" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;">
+              <h3 style="color:var(--gold)">حساب و کتاب</h3>
+              <p style="font-size:0.85rem;color:var(--muted);line-height:1.8">قرض‌هایت را اینجا ثبت کن تا همیشه بدانی چقدر طلبکاری و چقدر بدهکار هستی.</p>
+          </div>
+      </div>
+      <div class="card" style="margin-top:15px">
+          <div class="section-title" style="margin-top:0"><h3>لیست قرض‌ها</h3></div>
+          <div id="loansList" class="transaction-list"></div>
+      </div>
+  </div>
+</section>
+
+<section class="panel" id="planner">
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchInnerTab('tasks-inner', event)">کارهای روزانه</button>
+        <button class="tab-btn" onclick="switchInnerTab('goals-inner', event)">اهداف مالی</button>
+    </div>
+
+    <div class="inner-panel active" id="tasks-inner">
+         <div class="planner-grid">
+          <div class="card">
+           <div class="task-form">
+            <div class="field full"><input id="taskTitle" placeholder="عنوان کار"></div>
+            <div class="field full">
+                <label>تاریخ (شمسی)</label>
+                <div style="display:flex;gap:5px;align-items:center">
+                    <input id="taskYear" type="number" placeholder="سال" style="width:30%">
+                    <input id="taskMonth" type="number" placeholder="ماه" min="1" max="12" style="width:25%">
+                    <input id="taskDay" type="number" placeholder="روز" min="1" max="31" style="width:25%">
+                    <button type="button" class="btn mini-gold" onclick="fillTodayDate('task')">امروز</button>
+                </div>
+            </div>
+            <div class="field"><input id="taskReminder" type="time"></div>
+            <div class="field full"><textarea id="taskNote" placeholder="توضیحات"></textarea></div>
+           </div>
+           <div class="form-actions"><button class="btn primary" id="addTaskBtn">ثبت کار</button></div>
+          </div>
+         </div>
+         <div class="card" style="margin-top:15px">
+          <div id="taskList" class="transaction-list"></div>
+         </div>
+    </div>
+
+    <div class="inner-panel" id="goals-inner">
+         <div class="card">
+             <h3 style="margin-top:0;color:var(--gold)">هدف جدید</h3>
+             <div class="form-grid">
+                 <div class="field full"><label>عنوان هدف</label><input id="goalTitle" placeholder="مثلاً سفر به دبی"></div>
+                 <div class="field"><label>مبلغ کل (تومان)</label><input id="goalTarget" type="text" inputmode="numeric" placeholder="۵۰,۰۰۰,۰۰۰" oninput="formatAmount(this)"></div>
+                 <div class="field"><label>پس‌انداز فعلی</label><input id="goalSaved" type="text" inputmode="numeric" placeholder="۵,۰۰۰,۰۰۰" oninput="formatAmount(this)"></div>
+             </div>
+             <div class="form-actions"><button class="btn primary" id="saveGoalBtn">افزودن هدف</button></div>
+         </div>
+         <div class="grid" id="goalsList" style="margin-top:15px"></div>
+    </div>
+</section>
+
+<section class="panel" id="settings">
+  <div class="settings-layout">
+    <div class="card">
+        <h3 style="margin-top:0;color:var(--gold)">شخصی‌سازی ظاهر</h3>
+        <label style="font-size:0.8rem;color:var(--muted)">پالت رنگی:</label>
+        <div class="theme-grid">
+            <div class="theme-btn dark active" onclick="setTheme('dark')">تیره لوکس</div>
+            <div class="theme-btn light" onclick="setTheme('light')">روشن</div>
+            <div class="theme-btn emerald" onclick="setTheme('emerald')">زمردی</div>
+        </div>
+        <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+        <label style="font-size:0.8rem;color:var(--muted)">اندازه فونت:</label>
+        <div class="field"><input id="fontSize" type="range" min="85" max="125" step="5" value="100" style="width:100%;accent-color:var(--gold)"></div>
+        <div class="form-actions"><button class="btn" id="fontReset" style="margin-top:10px">بازگشت به پیش‌فرض</button></div>
+        <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+        <label style="font-size:0.8rem;color:var(--muted)">پس‌زمینه اختصاصی:</label>
+        <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+            <input type="file" id="bgUpload" accept="image/*" style="display:none" onchange="handleBgUpload(event)">
+            <button class="btn" onclick="document.getElementById('bgUpload').click()">انتخاب عکس</button>
+            <button class="btn" onclick="removeBg()">حذف عکس</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-top:0;color:var(--gold)">مدیریت بودجه (جیب‌ها)</h3>
+        <p class="notice">درصدها باید دقیقاً ۱۰۰ شوند.</p>
+        <div id="categoryRows"></div>
+        <div class="form-actions"><button class="btn" id="addCategory">＋ جدید</button><button class="btn primary" id="saveSettings">ذخیره</button></div>
+        <div id="settingsMessage" class="notice" style="color:#f44336"></div>
+    </div>
+  </div>
+
+  <div class="settings-layout" style="margin-top:15px">
+    <div class="card">
+        <h3 style="margin-top:0;color:var(--gold)">مدیریت ماه و آرشیو</h3>
+        <p class="notice">با بستن ماه، موجودی فعلی جیب‌ها به عنوان سقف شناور ماه بعد ذخیره می‌شود و تراکنش‌های ماه جاری آرشیو می‌شوند.</p>
+        <div class="form-actions" style="margin-top:10px">
+            <button class="btn primary" onclick="closeMonth()">📦 بستن ماه و انتقال موجودی</button>
+        </div>
+        <div id="archiveList" style="margin-top:15px; max-height:200px; overflow-y:auto;"></div>
+    </div>
+
+    <div class="card" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;">
+        <h3 style="margin:0;color:var(--gold)">پشتیبان‌گیری</h3>
+        <p style="margin:5px 0 0;font-size:0.75rem;color:var(--muted)">اطلاعاتت رو ذخیره کن.</p>
+        <div style="display:flex;gap:10px;margin-top:15px">
+            <button class="btn" onclick="downloadBackup()">📥 دانلود بکاپ</button>
+            <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreBackup(event)">
+            <button class="btn" onclick="document.getElementById('restoreFile').click()">📤 بازیابی</button>
+        </div>
+    </div>
+  </div>
+</section>
+
+<footer>FASAN LUXURY EDITION · v4.0</footer>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" data-target="home" onclick="switchTab('home')"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span>خانه</span></button>
+  <button class="nav-item" data-target="transactions" onclick="switchTab('transactions')"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg><span>تراکنش‌ها</span></button>
+  <button class="nav-item" data-target="planner" onclick="switchTab('planner')"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="10" x2="21" y2="10"></line></svg><span>برنامه‌ها</span></button>
+  <button class="nav-item" data-target="settings" onclick="switchTab('settings')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg><span>تنظیمات</span></button>
+</nav>
+
+<script>
+function checkOnboarding() {
+    const hasSeen = localStorage.getItem('fasan_onboarding_seen');
+    if (!hasSeen) { document.getElementById('onboarding-overlay').classList.add('show'); }
+}
+window.nextSlide = function(num) {
+    document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+    document.getElementById('slide-'+num).classList.add('active');
+}
+window.closeOnboarding = function() {
+    localStorage.setItem('fasan_onboarding_seen', 'true');
+    const overlay = document.getElementById('onboarding-overlay');
+    overlay.style.opacity = '0';
+    setTimeout(() => { overlay.classList.remove('show'); overlay.style.opacity = '1'; }, 500);
+}
+
+function padZero(n) { return n < 10 ? '0' + n : n; }
+function getTodayJalali() {
+    const d = new Date();
+    const fmt = new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn', {year:'numeric',month:'numeric',day:'numeric',timeZone:'UTC'});
+    const parts = fmt.formatToParts(new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 12)));
+    const o = {}; parts.forEach(p => { if(p.type !== 'literal') o[p.type] = p.value });
+    return { year: Number(o.year), month: Number(o.month), day: Number(o.day) };
+}
+function jalaliToISO(jy, jm, jd) {
+    const start = Date.UTC(jy+621, 2, 19), end = Date.UTC(jy+622, 2, 20);
+    const fmt = new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn', {year:'numeric',month:'numeric',day:'numeric',timeZone:'UTC'});
+    for(let t = start; t <= end; t += 86400000) {
+        const dt = new Date(t), parts = fmt.formatToParts(dt), o = {};
+        parts.forEach(p => { if(p.type !== 'literal') o[p.type] = Number(p.value) });
+        if(o.year === jy && o.month === jm && o.day === jd) return `${dt.getUTCFullYear()}-${padZero(dt.getUTCMonth()+1)}-${padZero(dt.getUTCDate())}`;
+    }
+    return null;
+}
+window.fillTodayDate = function(prefix) {
+    let t = getTodayJalali();
+    document.getElementById(prefix+'Year').value = t.year;
+    document.getElementById(prefix+'Month').value = t.month;
+    document.getElementById(prefix+'Day').value = t.day;
+}
+const fmt=n=>new Intl.NumberFormat('fa-IR').format(Math.round(n||0)); const money=n=>fmt(n)+' تومان';
+function formatAmount(input) { let val = input.value.replace(/,/g, ''); if(!isNaN(val) && val !== '') { input.value = Number(val).toLocaleString('en-US'); } }
+function getRawAmount(id) { return Number(document.getElementById(id).value.replace(/,/g, '')) }
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+const defaults=[{id:'survival',name:'بقا',percent:50,limit:0},{id:'dopamine',name:'دوپامین',percent:20,limit:0},{id:'growth',name:'رشد',percent:20,limit:0},{id:'buffer',name:'ضربه‌گیر',percent:10,limit:0}];
+const KEY='fasan_finance_v5'; let state=load(),editingId=null;
+let customTags = JSON.parse(localStorage.getItem('fasan_tags')) || ['حقوق', 'خرید روزانه', 'قسط', 'سرمایه‌گذاری'];
+let contacts = JSON.parse(localStorage.getItem('fasan_contacts')) || [];
+let reasons = JSON.parse(localStorage.getItem('fasan_reasons')) || ['تعمیر ماشین', 'خرید لپ‌تاپ', 'وام'];
+let loans = JSON.parse(localStorage.getItem('fasan_loans')) || [];
+let goals = JSON.parse(localStorage.getItem('fasan_goals')) || [];
+let tasks = JSON.parse(localStorage.getItem('fasan_tasks')) || [];
+let archive = JSON.parse(localStorage.getItem('fasan_archive')) || [];
+
+function load(){ try{ let raw=localStorage.getItem(KEY); let x=JSON.parse(raw); if(x&&Array.isArray(x.categories)) return x; }catch(e){} return {categories:structuredClone(defaults),transactions:[]}; }
+function persist(){ localStorage.setItem(KEY,JSON.stringify(state)) }
+
+const walletEmojis = { survival: '🛡️', dopamine: '🎉', growth: '🚀', buffer: '⚓' };
+function render(){
+    state.categories.forEach(c=>{
+        if(typeof c.balance!=='number') c.balance=0;
+        if(typeof c.limit!=='number') c.limit=0;
+    });
+    let income=0,expense=0;
+    state.transactions.forEach(t=>t.type==='income'?income+=t.amount:expense+=t.amount);
+    let balance=state.categories.reduce((s,c)=>s+(c.balance||0),0);
+    
+    document.getElementById('netWorth').textContent=money(balance);
+    document.getElementById('totalIncome').textContent=fmt(income);
+    document.getElementById('totalExpense').textContent=fmt(expense);
+    document.getElementById('available').textContent=fmt(balance);
+    document.getElementById('txCount').textContent=fmt(state.transactions.length);
+    
+    document.getElementById('wallets').innerHTML=state.categories.map(c=>{
+        let emoji = walletEmojis[c.id] || '💎';
+        let percent = 0;
+        if (c.limit > 0) { percent = Math.round((c.balance / c.limit) * 100); if(percent > 100) percent = 100; }
+        else if (c.balance > 0) percent = 100;
+        if (c.balance <= 0) percent = 0;
+
+        let isWarning = percent <= 20 && c.balance > 0;
+        if(c.balance <= 0) isWarning = true;
+
+        let warningIcon = isWarning ? '⚠️' : '';
+        let warningClass = isWarning ? 'warning' : '';
+
+        return `<div class="card wallet ${warningClass}">
+            <div class="wallet-info">
+                <h4>${emoji} ${esc(c.name)} ${warningIcon} <span style="font-size:0.65rem; color:var(--muted); margin-right:5px">${percent}%</span></h4>
+                <div class="amount">${money(c.balance)}</div>
+            </div>
+            <div class="cylinder-tube">
+                <div class="cylinder-fluid" style="height: ${percent}%;"></div>
+            </div>
+        </div>`
+    }).join('');
+    
+    renderTransactions(); renderSettings(); renderTags(); renderContacts(); renderReasons(); renderLoans(); renderTasks(); renderGoals(); renderArchive();
+}
+
+function switchTab(id){document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));setTimeout(()=>document.getElementById(id).classList.add('active'), 50);document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.target===id))}
+window.switchInnerTab=(id,event)=>{document.querySelectorAll('.inner-panel').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');let parent=document.getElementById(id).parentElement;parent.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));if(event)event.target.classList.add('active');};
+
+window.toggleTxCategory = function() {
+    let type = document.getElementById('type').value;
+    document.getElementById('txCategoryField').style.display = type === 'expense' ? 'block' : 'none';
+}
+function renderTxCategories() {
+    document.getElementById('txCategory').innerHTML = state.categories.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+}
+function renderTransactions(){
+    let sorted=[...state.transactions].sort((a,b)=>b.createdAt-a.createdAt);
+    document.getElementById('historyList').innerHTML=sorted.map(t=>`
+        <div class="tx"><div><div class="tx-title">${esc(t.note||t.tag||'تراکنش')}</div><div class="tx-meta">${esc(t.tag||'بدون برچسب')} · ${t.dateStr} ${t.categoryName ? '· از '+t.categoryName : ''}</div></div><div><div class="tx-amount ${t.type}">${t.type==='income'?'+':'−'} ${fmt(t.amount)}</div><button class="mini" onclick="deleteTx('${t.id}')">×</button></div></div>
+    `).join('')||'<div class="empty">خالی</div>';
+    document.getElementById('historyCount').textContent=fmt(sorted.length)+' مورد';
+}
+
+document.getElementById('saveTx').onclick=()=>{
+    let type=document.getElementById('type').value,amount=getRawAmount('amount'),note=document.getElementById('note').value.trim();
+    let tag=document.getElementById('tagSelect').value;
+    let catId=document.getElementById('txCategory').value;
+    let jy=Number(document.getElementById('dateYear').value)||getTodayJalali().year;
+    let jm=Number(document.getElementById('dateMonth').value)||getTodayJalali().month;
+    let jd=Number(document.getElementById('dateDay').value)||getTodayJalali().day;
+    let date = jalaliToISO(jy, jm, jd);
+    let dateStr = `${jy}/${padZero(jm)}/${padZero(jd)}`;
+    if(!amount||!date){alert('خطا در مبلغ/تاریخ');return}
+    
+    let tx={id:crypto.randomUUID(),type,amount,tag,date,dateStr,note,createdAt:Date.now()};
+    if(type==='income'){
+        let sum=state.categories.reduce((s,c)=>s+c.percent,0);
+        if(sum!==100){alert('درصدها ۱۰۰ نیست');return}
+        tx.allocations={};let remaining=amount;
+        state.categories.forEach((c,i)=>{
+            let part=i===state.categories.length-1?remaining:Math.floor(amount*c.percent/100);
+            tx.allocations[c.id]=part;
+            c.balance+=part;
+            c.limit+=part;
+            remaining-=part;
+        })
+    }else{
+        let cat = state.categories.find(c=>c.id===catId);
+        if(cat) { 
+            cat.balance -= amount; 
+            tx.categoryName = cat.name;
+            tx.categoryId = cat.id;
+        }
+    }
+    state.transactions.push(tx);persist();clearTxForm();render();switchTab('home');
+};
+function clearTxForm(){document.getElementById('amount').value='';document.getElementById('note').value='';document.getElementById('dateYear').value='';document.getElementById('dateMonth').value='';document.getElementById('dateDay').value='';document.getElementById('type').value='income';document.getElementById('txCategoryField').style.display='none';}
+window.window.deleteTx = function(id) {
+    if(!confirm('مطمئنی می‌خوای حذف کنی؟ با این کار اثر مالی این تراکنش روی جیب‌ها خنثی میشه.')) return;
+    
+    let t = state.transactions.find(x => x.id === id);
+    if(!t) return;
+
+    // برگردوندن پول به جیب‌ها
+    if(t.type === 'income') {
+        state.categories.forEach(c => {
+            c.balance -= t.allocations?.[c.id] || 0;
+            c.limit -= t.allocations?.[c.id] || 0;
+        });
+    } else {
+        let cat = state.categories.find(c => c.id === t.categoryId);
+        if(cat) cat.balance += t.amount;
+    }
+
+    // حذف از لیست و ذخیره
+    state.transactions = state.transactions.filter(x => x.id !== id);
+    persist(); 
+    render();
+};
+
+function renderTags(){
+    document.getElementById('tagSelect').innerHTML = customTags.map(t=>`<option value="${t}">${esc(t)}</option>`).join('') + `<option value="new">+ افزودن برچسب جدید</option>`;
+}
+document.getElementById('tagSelect').onchange = function() {
+    if(this.value === 'new') {
+        let newTag = prompt("نام برچسب جدید:");
+        if(newTag && newTag.trim()) { customTags.push(newTag.trim()); localStorage.setItem('fasan_tags', JSON.stringify(customTags)); renderTags(); this.value = newTag.trim(); }
+        else { this.value = customTags[0]; }
+    }
+};
+function renderContacts(){
+    document.getElementById('personSelect').innerHTML = contacts.map(c=>`<option value="${c}">${esc(c)}</option>`).join('') + `<option value="new">+ افزودن شخص جدید</option>`;
+}
+document.getElementById('personSelect').onchange = function() {
+    if(this.value === 'new') {
+        let newP = prompt("نام شخص جدید:");
+        if(newP && newP.trim()) { contacts.push(newP.trim()); localStorage.setItem('fasan_contacts', JSON.stringify(contacts)); renderContacts(); this.value = newP.trim(); document.getElementById('loanPerson').value = newP.trim(); }
+        else { this.value = contacts[0]; }
+    } else {
+        document.getElementById('loanPerson').value = this.value;
+    }
+};
+function renderReasons(){
+    document.getElementById('reasonSelect').innerHTML = reasons.map(r=>`<option value="${r}">${esc(r)}</option>`).join('') + `<option value="new">+ افزودن دلیل جدید</option>`;
+}
+document.getElementById('reasonSelect').onchange = function() {
+    if(this.value === 'new') {
+        let newR = prompt("دلیل جدید:");
+        if(newR && newR.trim()) { reasons.push(newR.trim()); localStorage.setItem('fasan_reasons', JSON.stringify(reasons)); renderReasons(); this.value = newR.trim(); document.getElementById('loanReason').value = newR.trim(); }
+        else { this.value = reasons[0]; }
+    } else {
+        document.getElementById('loanReason').value = this.value;
+    }
+};
+
+window.toggleLoanCategory = function() {}
+
+document.getElementById('saveLoan').onclick=()=>{
+    let type=document.getElementById('loanType').value;
+    let amount=getRawAmount('loanAmount');
+    let person=document.getElementById('loanPerson').value.trim() || document.getElementById('personSelect').value;
+    let reason=document.getElementById('loanReason').value.trim() || document.getElementById('reasonSelect').value;
+    let time=document.getElementById('loanTime').value;
+    let jy=Number(document.getElementById('loanYear').value)||getTodayJalali().year;
+    let jm=Number(document.getElementById('loanMonth').value)||getTodayJalali().month;
+    let jd=Number(document.getElementById('loanDay').value)||getTodayJalali().day;
+    let date = jalaliToISO(jy, jm, jd);
+    let dateStr = `${jy}/${padZero(jm)}/${padZero(jd)}`;
+    
+    if(!amount||!person||!date){alert('لطفا مبلغ، نام طرف و تاریخ را وارد کنید.');return}
+    if(!contacts.includes(person)) { contacts.push(person); localStorage.setItem('fasan_contacts', JSON.stringify(contacts)); renderContacts(); }
+    if(reason && !reasons.includes(reason)) { reasons.push(reason); localStorage.setItem('fasan_reasons', JSON.stringify(reasons)); renderReasons(); }
+
+    loans.push({id:crypto.randomUUID(),type,amount,person,reason,date,dateStr,time,status:'active',createdAt:Date.now()});
+    
+    if(type === 'given') {
+        state.categories[0].balance -= amount;
+        persist();
+    }
+
+    localStorage.setItem('fasan_loans',JSON.stringify(loans));renderLoans();
+    document.getElementById('loanAmount').value='';document.getElementById('loanPerson').value='';document.getElementById('loanReason').value='';document.getElementById('loanYear').value='';document.getElementById('loanMonth').value='';document.getElementById('loanDay').value='';
+};
+function renderLoans(){document.getElementById('loansList').innerHTML=loans.map(l=>`<div class="tx"><div><div class="tx-title">${esc(l.person)} ${l.status==='settled'?'(تسویه شده)':''}</div><div class="tx-meta">${l.type==='given'?'طلبکار':'بدهکار'} · ${esc(l.reason)} · ${l.dateStr} ${l.time}</div></div><div><div class="tx-amount ${l.type==='given'?'income':'expense'}">${fmt(l.amount)}</div>${l.status==='active'?`<button class="mini" onclick="settleLoan('${l.id}')">تسویه</button>`:''}<button class="mini" onclick="deleteLoan('${l.id}')">×</button></div></div>`).join('')||'<div class="empty">قرضی ثبت نشده.</div>'}
+window.settleLoan=id=>{let l=loans.find(x=>x.id===id);if(l)l.status='settled';localStorage.setItem('fasan_loans',JSON.stringify(loans));renderLoans()};
+window.deleteLoan=id=>{if(confirm('حذف شود؟')){loans=loans.filter(x=>x.id!==id);localStorage.setItem('fasan_loans',JSON.stringify(loans));renderLoans()}};
+
+document.getElementById('addTaskBtn').onclick=()=>{
+    let title=document.getElementById('taskTitle').value,time=document.getElementById('taskReminder').value,note=document.getElementById('taskNote').value;
+    let jy=Number(document.getElementById('taskYear').value)||getTodayJalali().year;
+    let jm=Number(document.getElementById('taskMonth').value)||getTodayJalali().month;
+    let jd=Number(document.getElementById('taskDay').value)||getTodayJalali().day;
+    let date = jalaliToISO(jy, jm, jd);
+    let dateStr = `${jy}/${padZero(jm)}/${padZero(jd)}`;
+    if(!title)return; tasks.push({id:crypto.randomUUID(),title,date,dateStr,time,note,status:'pending'});
+    localStorage.setItem('fasan_tasks',JSON.stringify(tasks));renderTasks();
+    document.getElementById('taskTitle').value='';document.getElementById('taskYear').value='';document.getElementById('taskMonth').value='';document.getElementById('taskDay').value='';
+};
+function renderTasks(){document.getElementById('taskList').innerHTML=tasks.map(t=>`<div class="task-item"><div><div class="tx-title">${esc(t.title)}</div><div class="tx-meta">${t.dateStr} ${t.time||''}</div></div><div><button class="task-action" onclick="toggleTask('${t.id}')">${t.status==='done'?'✓ انجام شد':'علامت‌گذاری'}</button></div></div>`).join('')||'<div class="empty">کاری ثبت نشده.</div>'}
+window.toggleTask=id=>{let t=tasks.find(x=>x.id===id);if(t)t.status=t.status==='done'?'pending':'done';localStorage.setItem('fasan_tasks',JSON.stringify(tasks));renderTasks()};
+
+document.getElementById('saveGoalBtn').onclick=()=>{
+    let title=document.getElementById('goalTitle').value,target=getRawAmount('goalTarget'),saved=getRawAmount('goalSaved');
+    if(!title||!target)return; goals.push({id:crypto.randomUUID(),title,target,saved});
+    localStorage.setItem('fasan_goals',JSON.stringify(goals));renderGoals();document.getElementById('goalTitle').value='';
+};
+function renderGoals(){document.getElementById('goalsList').innerHTML=goals.map(g=>{let pct=Math.min(100,(g.saved/g.target)*100);return `<div class="card"><h4 style="margin:0">${esc(g.title)}</h4><div style="font-size:0.8rem;color:var(--muted);margin-top:5px">${fmt(g.saved)} از ${fmt(g.target)}</div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div></div>`}).join('')||'<div class="empty">هدفی تعیین نشده.</div>'}
+
+function renderSettings(){document.getElementById('categoryRows').innerHTML=state.categories.map(c=>`<div class="category-row" data-id="${c.id}"><input class="cat-name" value="${esc(c.name)}"><input class="cat-percent" type="number" value="${c.percent}"><span>%</span><button class="mini" onclick="removeCategory('${c.id}')">×</button></div>`).join('')}
+document.getElementById('saveSettings').onclick=()=>{
+    let rows=[...document.querySelectorAll('.category-row')],sum=0;let changes=[];
+    for(let r of rows){let id=r.dataset.id,name=r.querySelector('.cat-name').value.trim(),percent=Number(r.querySelector('.cat-percent').value);if(!name||!Number.isFinite(percent)){alert('خطا در مقادیر');return}sum+=percent;changes.push({id,name,percent})}
+    if(sum!==100){document.getElementById('settingsMessage').textContent='مجموع: '+sum+'٪';return}
+    changes.forEach(v=>Object.assign(state.categories.find(c=>c.id===v.id),v));persist();render();document.getElementById('settingsMessage').textContent='ذخیره شد.';
+};
+
+window.closeMonth = function() {
+    if(!confirm('مطمئنی می‌خوای ماه رو ببندی؟ موجودی جاری ذخیره میشه و تراکنش‌ها آرشیو میشن.')) return;
+    
+    let currentMonth = new Date().toLocaleString('fa-IR', {month: 'long', year: 'numeric'});
+    let totalIncome = state.transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+    let totalExpense = state.transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+    
+    archive.push({
+        id: crypto.randomUUID(),
+        monthName: currentMonth,
+        income: totalIncome,
+        expense: totalExpense,
+        date: new Date().toISOString(),
+        walletSnapshots: JSON.parse(JSON.stringify(state.categories))
+    });
+    localStorage.setItem('fasan_archive', JSON.stringify(archive));
+    state.transactions = []; 
+    persist();
+    render();
+    alert('ماه با موفقیت بسته شد!');
+}
+function renderArchive() {
+    if(archive.length === 0) { document.getElementById('archiveList').innerHTML = '<div class="empty">آرشیوی وجود ندارد.</div>'; return; }
+    document.getElementById('archiveList').innerHTML = archive.map(a => `
+        <div class="tx" style="border:1px solid var(--line); border-radius:10px; padding:10px; margin-bottom:5px;">
+            <div><div class="tx-title">📅 ${a.monthName}</div><div class="tx-meta">درآمد: ${fmt(a.income)} | هزینه: ${fmt(a.expense)}</div></div>
+        </div>
+    `).join('');
+}
+
+const FONT_KEY='fasan_font_scale_v1';
+function applyFontSize(v){
+ const n=Math.max(85,Math.min(125,Number(v)||100));
+ document.documentElement.style.setProperty('--font-scale',n/100);
+ const slider=document.getElementById('fontSize');
+ if(slider)slider.value=n;
+ localStorage.setItem(FONT_KEY,String(n))
+}
+document.getElementById('fontSize').addEventListener('input',e=>applyFontSize(e.target.value));
+document.getElementById('fontReset').onclick=()=>applyFontSize(100);
+applyFontSize(localStorage.getItem(FONT_KEY)||100);
+
+window.setTheme=theme=>{document.body.className=theme;localStorage.setItem('fasan_theme',theme);document.querySelectorAll('.theme-btn').forEach(b=>b.classList.remove('active'));document.querySelector(`.theme-btn.${theme}`).classList.add('active')};
+window.handleBgUpload=event=>{const file=event.target.files[0];if(file){const reader=new FileReader();reader.onload=e=>{const base64=e.target.result;document.body.style.setProperty('--bg-image',`url(${base64})`);localStorage.setItem('fasan_bg',base64)};reader.readAsDataURL(file)}};
+window.removeBg=()=>{document.body.style.setProperty('--bg-image','none');localStorage.removeItem('fasan_bg')};
+
+window.downloadBackup=()=>{
+    let data={state,loans,goals,tasks,customTags,contacts,reasons,archive,theme:document.body.className};
+    let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});let url=URL.createObjectURL(blob);
+    let a=document.createElement('a');a.href=url;a.download=`fasan-backup-${getTodayJalali().year}-${padZero(getTodayJalali().month)}-${padZero(getTodayJalali().day)}.json`;a.click();
+};
+window.restoreBackup=event=>{
+    const file=event.target.files[0];if(file){const reader=new FileReader();reader.onload=e=>{try{let data=JSON.parse(e.target.result);if(data.state)localStorage.setItem(KEY,JSON.stringify(data.state));if(data.loans)localStorage.setItem('fasan_loans',JSON.stringify(data.loans));if(data.goals)localStorage.setItem('fasan_goals',JSON.stringify(data.goals));if(data.tasks)localStorage.setItem('fasan_tasks',JSON.stringify(data.tasks));if(data.customTags)localStorage.setItem('fasan_tags',JSON.stringify(data.customTags));if(data.contacts)localStorage.setItem('fasan_contacts',JSON.stringify(data.contacts));if(data.reasons)localStorage.setItem('fasan_reasons',JSON.stringify(data.reasons));if(data.archive)localStorage.setItem('fasan_archive',JSON.stringify(data.archive));alert('بکاپ بازیابی شد! صفحه رفرش می‌شود.');location.reload()}catch(err){alert('فایل نامعتبر است.')}};reader.readAsText(file)}
+};
+
+setTheme(localStorage.getItem('fasan_theme')||'dark');
+let savedBg=localStorage.getItem('fasan_bg'); if(savedBg)document.body.style.setProperty('--bg-image',`url(${savedBg})`);
+
+renderTxCategories();
+checkOnboarding();
+render();
+
+// ثبت Service Worker برای آفلاین شدن
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => console.log('✅ Service Worker registered:', reg.scope))
+      .catch(err => console.error('❌ SW error:', err));
+  });
+}
+</script>
+</body>
+</html>
