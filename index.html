@@ -428,7 +428,7 @@ window.fillTodayDate = function(prefix) {
     document.getElementById(prefix+'Year').value = t.year;
     document.getElementById(prefix+'Month').value = t.month;
     document.getElementById(prefix+'Day').value = t.day;
-}// تنظیم فرمت روز هفته
+  {\\ تنظیم فرمت روز هفته
 const persianWeekdayFmt = new Intl.DateTimeFormat('fa-IR', { weekday: 'long' });
 function getWeekdayName(iso) {
     if(!iso) return '';
@@ -436,7 +436,6 @@ function getWeekdayName(iso) {
     return persianWeekdayFmt.format(new Date(Date.UTC(y,m-1,d,12)));
 }
 
-const fmt=n=>new Intl.NumberFormat('fa-IR').format(Math.round(n||0));
 const fmt=n=>new Intl.NumberFormat('fa-IR').format(Math.round(n||0)); const money=n=>fmt(n)+' تومان';
 function formatAmount(input) { let val = input.value.replace(/,/g, ''); if(!isNaN(val) && val !== '') { input.value = Number(val).toLocaleString('en-US'); } }
 function getRawAmount(id) { return Number(document.getElementById(id).value.replace(/,/g, '')) }
