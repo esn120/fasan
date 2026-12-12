@@ -4,7 +4,7 @@
   "description": "مدیریت مالی و برنامه‌ریزی هوشمند",
   "start_url": "./index.html",
   "scope": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "background_color": "#0a1713",
   "theme_color": "#0a1713",
   "dir": "rtl",
