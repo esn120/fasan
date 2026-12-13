@@ -4,9 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0a1713">
-  <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>فاسان | مدیریت هوشمند آسان</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="fasan-logo-192.png">
@@ -139,7 +136,14 @@ html{font-size:calc(16px * var(--font-scale,1))}
 </style>
 </head>
 <body class="dark">
-
+<script>
+  // تلاش برای تمام صفحه شدن در بدو ورود
+  document.addEventListener('DOMContentLoaded', () => {
+    if (document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(err => console.log(err));
+    }
+  });
+</script>
 <div id="onboarding-overlay">
     <div class="onboarding-card">
         <button class="skip-btn" onclick="closeOnboarding()">رد کردن</button>
