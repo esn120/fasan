@@ -17,11 +17,7 @@
 body.light{ --bg: #f4f7f5; --panel: #ffffff; --ink: #1a1a1a; --muted: #667a70; --line: #d4e0d8; --gold: #b8860b; --emerald: #2e7d32; --glass: rgba(255,255,255,0.9); }
 body.emerald{ --bg: #061a12; --panel: #0d2b1e; --ink: #e8f5e9; --muted: #81c784; --line: #1b5e20; --gold: #ffd54f; --emerald: #4caf50; --glass: rgba(13,43,30,0.9); }
 *{box-sizing:border-box}
-body{
-  margin:0;background-color:var(--bg);color:var(--ink);font-family:'Vazirmatn',Tahoma,sans-serif;
-  background-image:var(--bg-image); background-size: cover; background-position: center; background-attachment: fixed;
-  transition:.3s;padding-bottom:80px;
-}
+body{margin:0;background-color:var(--bg);color:var(--ink);font-family:'Vazirmatn',Tahoma,sans-serif;background-image:var(--bg-image);background-size:cover;background-position:center;background-attachment:fixed;transition:.3s;padding-bottom:80px;}
 body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background:var(--bg);opacity:.88;z-index:-1}
 
 /* اسلایدر */
@@ -136,14 +132,7 @@ html{font-size:calc(16px * var(--font-scale,1))}
 </style>
 </head>
 <body class="dark">
-<script>
-  // تلاش برای تمام صفحه شدن در بدو ورود
-  document.addEventListener('DOMContentLoaded', () => {
-    if (document.documentElement.requestFullscreen) {
-      document.documentElement.requestFullscreen().catch(err => console.log(err));
-    }
-  });
-</script>
+
 <div id="onboarding-overlay">
     <div class="onboarding-card">
         <button class="skip-btn" onclick="closeOnboarding()">رد کردن</button>
@@ -281,15 +270,29 @@ html{font-size:calc(16px * var(--font-scale,1))}
 
 <section class="panel" id="planner">
     <div class="tabs">
-        <button class="tab-btn active" onclick="switchInnerTab('tasks-inner', event)">کارهای روزانه</button>
+        <button class="tab-btn active" onclick="switchInnerTab('tasks-inner', event)">برنامه‌های مالی</button>
         <button class="tab-btn" onclick="switchInnerTab('goals-inner', event)">اهداف مالی</button>
     </div>
 
     <div class="inner-panel active" id="tasks-inner">
          <div class="planner-grid">
           <div class="card">
+           <h3 style="margin-top:0;color:var(--gold)">برنامه جدید</h3>
            <div class="task-form">
-            <div class="field full"><input id="taskTitle" placeholder="عنوان کار"></div>
+            <div class="field full"><input id="taskTitle" placeholder="عنوان برنامه (مثلاً قسط وام)"></div>
+            <div class="field">
+                <label>دسته</label>
+                <select id="taskCategory">
+                    <option value="bill">قبض و تعهد</option>
+                    <option value="saving">پس‌انداز</option>
+                    <option value="buy">خرید</option>
+                    <option value="other">سایر</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>مبلغ (اختیاری)</label>
+                <input id="taskAmount" type="text" inputmode="numeric" placeholder="۰" oninput="formatAmount(this)">
+            </div>
             <div class="field full">
                 <label>تاریخ (شمسی)</label>
                 <div style="display:flex;gap:5px;align-items:center">
@@ -299,13 +302,26 @@ html{font-size:calc(16px * var(--font-scale,1))}
                     <button type="button" class="btn mini-gold" onclick="fillTodayDate('task')">امروز</button>
                 </div>
             </div>
-            <div class="field"><input id="taskReminder" type="time"></div>
+            <div class="field full">
+                <label>یادآور (اختیاری)</label>
+                <div style="display:flex;gap:5px;align-items:center">
+                    <input id="taskReminder" type="time" style="width:50%">
+                    <label style="display:flex;align-items:center;gap:5px;font-size:0.75rem;color:var(--muted)">
+                        <input type="checkbox" id="taskAlarm" style="width:auto"> فعال
+                    </label>
+                </div>
+            </div>
             <div class="field full"><textarea id="taskNote" placeholder="توضیحات"></textarea></div>
            </div>
-           <div class="form-actions"><button class="btn primary" id="addTaskBtn">ثبت کار</button></div>
+           <div class="form-actions"><button class="btn primary" id="addTaskBtn">ثبت برنامه</button></div>
           </div>
          </div>
          <div class="card" style="margin-top:15px">
+          <div class="section-title" style="margin-top:0"><h3>فهرست برنامه‌ها</h3><span id="taskListCount" style="color:var(--muted);font-size:0.8rem"></span></div>
+          <div class="task-toolbar" style="display:flex;gap:8px;margin-bottom:10px">
+           <select id="taskFilter"><option value="all">همه</option><option value="pending">در انتظار</option><option value="done">انجام‌شده</option></select>
+           <select id="taskSort"><option value="date">مرتب‌سازی تاریخ</option><option value="amount">مرتب‌سازی مبلغ</option></select>
+          </div>
           <div id="taskList" class="transaction-list"></div>
          </div>
     </div>
@@ -387,7 +403,7 @@ html{font-size:calc(16px * var(--font-scale,1))}
   </div>
 </section>
 
-<footer>FASAN LUXURY EDITION · v4.2</footer>
+<footer>FASAN LUXURY EDITION · v5.0</footer>
 </div>
 
 <nav class="bottom-nav">
@@ -551,6 +567,7 @@ document.getElementById('saveTx').onclick=()=>{
         let cat = state.categories.find(c=>c.id===catId);
         if(cat) { 
             cat.balance -= amount; 
+            cat.limit -= amount;
             tx.categoryName = cat.name;
             tx.categoryId = cat.id;
         }
@@ -564,7 +581,6 @@ window.deleteTx = function(id) {
     let t = state.transactions.find(x => x.id === id);
     if(!t) return;
 
-    // برگردوندن پول به جیب‌ها
     if(t.type === 'income') {
         state.categories.forEach(c => {
             c.balance -= t.allocations?.[c.id] || 0;
@@ -572,10 +588,12 @@ window.deleteTx = function(id) {
         });
     } else {
         let cat = state.categories.find(c => c.id === t.categoryId);
-        if(cat) cat.balance += t.amount;
+        if(cat) {
+            cat.balance += t.amount;
+            cat.limit += t.amount;
+        }
     }
 
-    // حذف از لیست و ذخیره
     state.transactions = state.transactions.filter(x => x.id !== id);
     persist(); 
     render();
@@ -636,6 +654,7 @@ document.getElementById('saveLoan').onclick=()=>{
     
     if(type === 'given') {
         state.categories[0].balance -= amount;
+        state.categories[0].limit -= amount;
         persist();
     }
 
@@ -646,26 +665,163 @@ function renderLoans(){document.getElementById('loansList').innerHTML=loans.map(
 window.settleLoan=id=>{let l=loans.find(x=>x.id===id);if(l)l.status='settled';localStorage.setItem('fasan_loans',JSON.stringify(loans));renderLoans()};
 window.deleteLoan=id=>{if(confirm('حذف شود؟')){loans=loans.filter(x=>x.id!==id);localStorage.setItem('fasan_loans',JSON.stringify(loans));renderLoans()}};
 
+// --- بخش برنامه‌ها (Planner) ---
+const taskCategories = {
+    bill: { name: 'قبض و تعهد', icon: '🧾', color: '#e53935' },
+    saving: { name: 'پس‌انداز', icon: '🏦', color: '#1e88e5' },
+    buy: { name: 'خرید', icon: '🛒', color: '#ffb300' },
+    other: { name: 'سایر', icon: '📌', color: '#7a9b8a' }
+};
+
 document.getElementById('addTaskBtn').onclick=()=>{
-    let title=document.getElementById('taskTitle').value,time=document.getElementById('taskReminder').value,note=document.getElementById('taskNote').value;
+    let title=document.getElementById('taskTitle').value.trim();
+    let amount=getRawAmount('taskAmount');
+    let time=document.getElementById('taskReminder').value;
+    let alarm=document.getElementById('taskAlarm').checked;
+    let note=document.getElementById('taskNote').value.trim();
+    let category=document.getElementById('taskCategory').value;
     let jy=Number(document.getElementById('taskYear').value)||getTodayJalali().year;
     let jm=Number(document.getElementById('taskMonth').value)||getTodayJalali().month;
     let jd=Number(document.getElementById('taskDay').value)||getTodayJalali().day;
     let date = jalaliToISO(jy, jm, jd);
     let dateStr = `${jy}/${padZero(jm)}/${padZero(jd)}`;
-    if(!title)return; tasks.push({id:crypto.randomUUID(),title,date,dateStr,time,note,status:'pending'});
-    localStorage.setItem('fasan_tasks',JSON.stringify(tasks));renderTasks();
-    document.getElementById('taskTitle').value='';document.getElementById('taskYear').value='';document.getElementById('taskMonth').value='';document.getElementById('taskDay').value='';
+    if(!title) { alert('عنوان برنامه را وارد کنید'); return; }
+    if(!date) { alert('تاریخ معتبر نیست'); return; }
+    tasks.push({id:crypto.randomUUID(),title,amount,category,date,dateStr,time,alarm,note,status:'pending',createdAt:Date.now()});
+    localStorage.setItem('fasan_tasks',JSON.stringify(tasks));
+    renderTasks();
+    document.getElementById('taskTitle').value='';
+    document.getElementById('taskAmount').value='';
+    document.getElementById('taskNote').value='';
+    document.getElementById('taskYear').value='';
+    document.getElementById('taskMonth').value='';
+    document.getElementById('taskDay').value='';
+    document.getElementById('taskReminder').value='';
+    document.getElementById('taskAlarm').checked=false;
+    document.getElementById('taskCategory').value='bill';
 };
-function renderTasks(){document.getElementById('taskList').innerHTML=tasks.map(t=>`<div class="task-item"><div><div class="tx-title">${esc(t.title)}</div><div class="tx-meta">${t.dateStr} ${t.time||''}</div></div><div><button class="task-action" onclick="toggleTask('${t.id}')">${t.status==='done'?'✓ انجام شد':'علامت‌گذاری'}</button></div></div>`).join('')||'<div class="empty">کاری ثبت نشده.</div>'}
-window.toggleTask=id=>{let t=tasks.find(x=>x.id===id);if(t)t.status=t.status==='done'?'pending':'done';localStorage.setItem('fasan_tasks',JSON.stringify(tasks));renderTasks()};
 
-document.getElementById('saveGoalBtn').onclick=()=>{
-    let title=document.getElementById('goalTitle').value,target=getRawAmount('goalTarget'),saved=getRawAmount('goalSaved');
-    if(!title||!target)return; goals.push({id:crypto.randomUUID(),title,target,saved});
-    localStorage.setItem('fasan_goals',JSON.stringify(goals));renderGoals();document.getElementById('goalTitle').value='';
+function renderTasks(){
+    let filter=document.getElementById('taskFilter').value;
+    let sort=document.getElementById('taskSort').value;
+    let list=tasks.filter(t=>filter==='all'||t.status===filter);
+    list.sort((a,b)=>{
+        if(sort==='amount') return (b.amount||0)-(a.amount||0);
+        return String(a.date).localeCompare(String(b.date));
+    });
+    document.getElementById('taskListCount').textContent=fmt(list.length)+' مورد';
+    document.getElementById('taskList').innerHTML=list.map(t=>{
+        let cat = taskCategories[t.category] || taskCategories.other;
+        let isDone = t.status === 'done';
+        return `<div class="task-item ${isDone?'is-done':''}" style="border-right:4px solid ${cat.color}">
+            <div class="task-info">
+                <div class="tx-title">${cat.icon} ${esc(t.title)} ${t.amount ? '· '+fmt(t.amount)+' تومان' : ''}</div>
+                <div class="tx-meta">📅 ${t.dateStr} (${getWeekdayName(t.date)}) ${t.time ? '· 🕐 '+t.time : ''} ${t.alarm ? '· 🔔 آلارم فعال' : ''}</div>
+                ${t.note ? `<div class="tx-meta">${esc(t.note)}</div>` : ''}
+                <div class="task-status ${t.status}">${t.status==='done'?'✓ انجام شده':'در انتظار'}</div>
+            </div>
+            <div class="task-actions">
+                <button class="task-action" onclick="toggleTask('${t.id}')">${isDone?'↺ بازگشت':'✓ انجام شد'}</button>
+                <button class="task-action" onclick="editTask('${t.id}')">✎ ویرایش</button>
+                <button class="task-action" onclick="deleteTask('${t.id}')">× حذف</button>
+            </div>
+        </div>`;
+    }).join('') || '<div class="empty">هنوز برنامه‌ای ثبت نشده است.</div>';
+}
+
+window.toggleTask=id=>{let t=tasks.find(x=>x.id===id);if(t)t.status=t.status==='done'?'pending':'done';localStorage.setItem('fasan_tasks',JSON.stringify(tasks));renderTasks()};
+window.deleteTask=id=>{if(confirm('حذف شود؟')){tasks=tasks.filter(x=>x.id!==id);localStorage.setItem('fasan_tasks',JSON.stringify(tasks));renderTasks()}};
+window.editTask=id=>{
+    let t=tasks.find(x=>x.id===id); if(!t) return;
+    let title=prompt('عنوان جدید:', t.title); if(title===null) return;
+    let amount=prompt('مبلغ (به تومان):', t.amount||0); if(amount===null) return;
+    let dateStr=prompt('تاریخ شمسی (مثل ۱۴۰۵/۰۹/۲۱):', t.dateStr); if(dateStr===null) return;
+    let time=prompt('ساعت (مثل 14:30):', t.time||''); if(time===null) return;
+    let alarm=confirm('آلارم فعال باشد؟');
+    let note=prompt('توضیحات:', t.note||''); if(note===null) return;
+    Object.assign(t, {title, amount:Number(amount), dateStr, time, alarm, note});
+    localStorage.setItem('fasan_tasks', JSON.stringify(tasks));
+    renderTasks();
 };
-function renderGoals(){document.getElementById('goalsList').innerHTML=goals.map(g=>{let pct=Math.min(100,(g.saved/g.target)*100);return `<div class="card"><h4 style="margin:0">${esc(g.title)}</h4><div style="font-size:0.8rem;color:var(--muted);margin-top:5px">${fmt(g.saved)} از ${fmt(g.target)}</div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div></div>`}).join('')||'<div class="empty">هدفی تعیین نشده.</div>'}
+document.getElementById('taskFilter').addEventListener('change', renderTasks);
+document.getElementById('taskSort').addEventListener('change', renderTasks);
+
+// اعلان‌ها
+async function checkReminders() {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const now = new Date();
+    const todayISO = `${now.getFullYear()}-${padZero(now.getMonth()+1)}-${padZero(now.getDate())}`;
+    const hhmm = `${padZero(now.getHours())}:${padZero(now.getMinutes())}`;
+    let changed = false;
+    tasks.forEach(t => {
+        if (t.status === 'pending' && t.date === todayISO && t.alarm && t.time && t.time <= hhmm && !t.reminded) {
+            try { new Notification('یادآور فاسان', { body: t.title, tag: 'fasan-'+t.id }); t.reminded = true; changed = true; } catch(e){}
+        }
+    });
+    if (changed) { localStorage.setItem('fasan_tasks', JSON.stringify(tasks)); }
+}
+setInterval(checkReminders, 60000);
+
+// --- اهداف مالی ---
+document.getElementById('saveGoalBtn').onclick=()=>{
+    let title=document.getElementById('goalTitle').value.trim();
+    let target=getRawAmount('goalTarget');
+    let saved=getRawAmount('goalSaved');
+    if(!title||!target) return;
+    goals.push({id:crypto.randomUUID(),title,target,saved});
+    localStorage.setItem('fasan_goals',JSON.stringify(goals));
+    renderGoals();
+    document.getElementById('goalTitle').value='';
+    document.getElementById('goalTarget').value='';
+    document.getElementById('goalSaved').value='';
+};
+function renderGoals(){
+    document.getElementById('goalsList').innerHTML=goals.map(g=>{
+        let pct=Math.min(100,(g.saved/g.target)*100);
+        return `<div class="card">
+            <h4 style="margin:0">${esc(g.title)}</h4>
+            <div style="font-size:0.8rem;color:var(--muted);margin-top:5px">${fmt(g.saved)} از ${fmt(g.target)}</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn mini-gold" onclick="addToGoal('${g.id}')">＋ واریز به هدف</button>
+                <button class="btn" onclick="editGoal('${g.id}')">✎</button>
+                <button class="btn danger" onclick="deleteGoal('${g.id}')">×</button>
+            </div>
+        </div>`;
+    }).join('') || '<div class="empty">هدفی تعیین نشده.</div>';
+}
+window.addToGoal = function(id) {
+    let g = goals.find(x=>x.id===id); if(!g) return;
+    let amount = Number(prompt('مبلغ واریزی به هدف (تومان):'));
+    if(!amount || amount <= 0) return;
+    let growthCat = state.categories.find(c => c.id === 'growth');
+    if (!growthCat || growthCat.balance < amount) {
+        alert('موجودی جیب رشد و سرمایه‌گذاری کافی نیست.');
+        return;
+    }
+    growthCat.balance -= amount;
+    growthCat.limit -= amount;
+    g.saved += amount;
+    persist();
+    localStorage.setItem('fasan_goals', JSON.stringify(goals));
+    render();
+};
+window.editGoal = function(id) {
+    let g = goals.find(x=>x.id===id); if(!g) return;
+    let title = prompt('عنوان جدید:', g.title); if(title===null) return;
+    let target = prompt('مبلغ کل:', g.target); if(target===null) return;
+    let saved = prompt('پس‌انداز فعلی:', g.saved); if(saved===null) return;
+    Object.assign(g, {title, target:Number(target), saved:Number(saved)});
+    localStorage.setItem('fasan_goals', JSON.stringify(goals));
+    renderGoals();
+};
+window.deleteGoal = function(id) {
+    if(confirm('حذف شود؟')) {
+        goals = goals.filter(x=>x.id!==id);
+        localStorage.setItem('fasan_goals', JSON.stringify(goals));
+        renderGoals();
+    }
+};
 
 function renderSettings(){document.getElementById('categoryRows').innerHTML=state.categories.map(c=>`<div class="category-row" data-id="${c.id}"><input class="cat-name" value="${esc(c.name)}"><input class="cat-percent" type="number" value="${c.percent}"><span>%</span><button class="mini" onclick="removeCategory('${c.id}')">×</button></div>`).join('')}
 document.getElementById('saveSettings').onclick=()=>{
@@ -677,11 +833,9 @@ document.getElementById('saveSettings').onclick=()=>{
 
 window.closeMonth = function() {
     if(!confirm('مطمئنی می‌خوای ماه رو ببندی؟ موجودی جاری ذخیره میشه و تراکنش‌ها آرشیو میشن.')) return;
-    
     let currentMonth = new Date().toLocaleString('fa-IR', {month: 'long', year: 'numeric'});
     let totalIncome = state.transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
     let totalExpense = state.transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
-    
     archive.push({
         id: crypto.randomUUID(),
         monthName: currentMonth,
