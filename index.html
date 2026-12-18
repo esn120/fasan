@@ -130,7 +130,7 @@ html{font-size:calc(16px * var(--font-scale,1))}
 @media(max-width:850px){.grid,.settings-layout,.planner-grid,.content{grid-template-columns:1fr}}
 @media(max-width:520px){.app{padding:13px}.hero{flex-direction:column;align-items:flex-start;gap:15px}.grid{grid-template-columns:repeat(2,1fr);gap:9px}.card{padding:14px}.brand h1{font-size:1.2rem}.actions .btn{padding:8px 12px;font-size:.75rem}.form-grid{grid-template-columns:1fr}.task-form{grid-template-columns:1fr}}
 
-/* === استایل‌های جدید تب برنامه‌ریز === */
+/* === استایل‌های تب برنامه‌ریز === */
 .goal-dashboard { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
 .goal-stat-box { flex: 1; min-width: 90px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center; }
 .goal-stat-box b { display: block; font-size: 1.2rem; color: var(--gold); }
@@ -142,16 +142,16 @@ html{font-size:calc(16px * var(--font-scale,1))}
 .goal-title { font-size: 0.95rem; font-weight: 900; }
 .goal-meta { font-size: 0.65rem; color: var(--muted); margin-top: 4px; }
 .goal-priority { padding: 2px 8px; border-radius: 10px; font-size: 0.6rem; font-weight: bold; }
-.goal-priority.high { background: #f8dfdc; color: #a33d35; }
-.goal-priority.medium { background: #f7edcf; color: #8a6817; }
-.goal-priority.low { background: #dceee4; color: #286b4d; }
+.goal-priority.high { background: rgba(229,57,53,0.15); color: #ff8a80; }
+.goal-priority.medium { background: rgba(212,175,55,0.15); color: var(--gold); }
+.goal-priority.low { background: rgba(76,175,80,0.15); color: #81c784; }
 .goal-progress { margin-top: 10px; }
 .goal-progress-bar { height: 8px; background: var(--line); border-radius: 8px; overflow: hidden; }
 .goal-progress-fill { height: 100%; background: var(--gold); transition: width 0.5s; }
 .goal-actions { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
 .goal-category-badge { display: inline-block; padding: 3px 10px; border-radius: 15px; font-size: 0.6rem; font-weight: bold; margin-bottom: 5px; }
 
-/* === استایل جدید دکمه‌های دسته‌بندی (هماهنگ با تم) === */
+/* دکمه‌های دسته‌بندی هماهنگ با تم */
 .goal-cat-btn {
     padding: 6px 14px;
     border-radius: 20px;
@@ -175,7 +175,39 @@ html{font-size:calc(16px * var(--font-scale,1))}
     box-shadow: 0 0 10px rgba(212,175,55,0.3);
 }
 
-/* === نوار تقویم شمسی (روزنگار) === */
+/* دکمه‌های عملیات هدف (ویرایش/حذف/تکمیل) */
+.goal-actions .btn {
+    padding: 6px 10px;
+    font-size: 0.7rem;
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--muted);
+    border: 1px solid var(--line);
+    transition: 0.2s;
+}
+.goal-actions .btn:hover { border-color: var(--gold); color: var(--gold); }
+.goal-actions .btn.mini-gold {
+    background: linear-gradient(135deg, var(--gold), #b8860b);
+    color: #111;
+    border: none;
+}
+.goal-actions .btn.mini-gold:hover { color: #000; box-shadow: 0 0 12px rgba(212,175,55,0.5); }
+.goal-actions .btn.danger {
+    background: transparent;
+    color: var(--danger);
+    border: 1px solid rgba(229,57,53,0.4);
+}
+.goal-actions .btn.danger:hover { background: rgba(229,57,53,0.15); color: #ff8a80; }
+
+/* چک‌باکس‌های تیره */
+input[type="checkbox"] {
+    accent-color: var(--gold);
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+/* نوار تقویم شمسی */
 .shamsi-calendar {
     display: flex;
     gap: 5px;
@@ -185,17 +217,20 @@ html{font-size:calc(16px * var(--font-scale,1))}
     border: 1px solid var(--line);
     border-radius: 12px;
     margin-bottom: 10px;
+    width: 100%;
+    max-width: 100%;
 }
 .shamsi-calendar::-webkit-scrollbar { height: 4px; }
 .shamsi-calendar::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 4px; }
 .shamsi-day {
-    min-width: 45px;
+    min-width: 40px;
     text-align: center;
-    padding: 8px 4px;
+    padding: 6px 3px;
     border-radius: 10px;
     cursor: pointer;
     transition: 0.2s;
     border: 1px solid transparent;
+    flex-shrink: 0;
 }
 .shamsi-day:hover { background: var(--panel); border-color: var(--line); }
 .shamsi-day.today {
@@ -205,8 +240,8 @@ html{font-size:calc(16px * var(--font-scale,1))}
     border-color: var(--gold);
     box-shadow: 0 0 12px rgba(212,175,55,0.4);
 }
-.shamsi-day .day-num { font-size: 0.9rem; font-weight: 700; display: block; }
-.shamsi-day .day-name { font-size: 0.55rem; color: var(--muted); display: block; margin-top: 3px; }
+.shamsi-day .day-num { font-size: 0.85rem; font-weight: 700; display: block; }
+.shamsi-day .day-name { font-size: 0.5rem; color: var(--muted); display: block; margin-top: 2px; }
 .shamsi-day.today .day-name { color: #333; }
 </style>
 </head>
@@ -518,7 +553,7 @@ html{font-size:calc(16px * var(--font-scale,1))}
   </div>
 </section>
 
-<footer>FASAN LUXURY EDITION · v6.1</footer>
+<footer>FASAN LUXURY EDITION · v6.2</footer>
 </div>
 
 <nav class="bottom-nav">
@@ -599,9 +634,9 @@ let goals = JSON.parse(localStorage.getItem('fasan_goals_v6')) || [];
 let goalCategories = JSON.parse(localStorage.getItem('fasan_goal_categories')) || [
     { id: 'financial', name: 'مالی', icon: '🏦', color: '#d4af37' },
     { id: 'personal', name: 'شخصی', icon: '🧘', color: '#2e7d32' },
-    { id: 'health', name: 'سلامتی', icon: '💚', color: '#e91e63' },
+    { id: 'health', name: 'سلامتی', icon: '💚', color: '#4caf50' },
     { id: 'study', name: 'تحصیلی', icon: '📚', color: '#1e88e5' },
-    { id: 'work', name: 'کاری', icon: '💼', color: '#ff9800' },
+    { id: 'work', name: 'کاری', icon: '💼', color: '#b8860b' },
     { id: 'fun', name: 'سرگرمی', icon: '🎮', color: '#9c27b0' }
 ];
 let selectedGoalCategory = goalCategories[0].id;
@@ -977,7 +1012,6 @@ window.toggleFinancialFields = function() {
 // === نوار تقویم شمسی ===
 function renderShamsiCalendar() {
     const today = getTodayJalali();
-    const monthNames = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
     const dayNames = ['ش','ی','د','س','چ','پ','ج'];
     let daysInMonth = 31;
     if (today.month >= 7 && today.month <= 11) daysInMonth = 30;
@@ -985,7 +1019,6 @@ function renderShamsiCalendar() {
     let html = '';
     for (let d = 1; d <= daysInMonth; d++) {
         let iso = jalaliToISO(today.year, today.month, d);
-        let wd = iso ? getWeekdayName(iso) : '';
         let dayIdx = iso ? new Date(iso).getDay() : 0;
         let isToday = d === today.day;
         html += `<div class="shamsi-day ${isToday?'today':''}" onclick="selectCalendarDay(${today.year},${today.month},${d})">
