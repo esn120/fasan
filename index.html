@@ -150,11 +150,64 @@ html{font-size:calc(16px * var(--font-scale,1))}
 .goal-progress-fill { height: 100%; background: var(--gold); transition: width 0.5s; }
 .goal-actions { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
 .goal-category-badge { display: inline-block; padding: 3px 10px; border-radius: 15px; font-size: 0.6rem; font-weight: bold; margin-bottom: 5px; }
-.subtask-list { margin-top: 10px; padding-right: 10px; border-right: 2px solid var(--line); }
-.subtask-item { display: flex; align-items: center; gap: 8px; font-size: 0.7rem; padding: 4px 0; color: var(--muted); cursor: pointer; }
-.subtask-item input { width: auto; }
-.subtask-item.done { text-decoration: line-through; opacity: 0.6; }
-#customCategoryInput { margin-top: 8px; display: none; }
+
+/* === استایل جدید دکمه‌های دسته‌بندی (هماهنگ با تم) === */
+.goal-cat-btn {
+    padding: 6px 14px;
+    border-radius: 20px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: 0.2s;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.goal-cat-btn:hover { border-color: var(--gold); color: var(--ink); }
+.goal-cat-btn.selected {
+    background: linear-gradient(135deg, var(--gold), #b8860b);
+    color: #111;
+    border-color: var(--gold);
+    font-weight: bold;
+    box-shadow: 0 0 10px rgba(212,175,55,0.3);
+}
+
+/* === نوار تقویم شمسی (روزنگار) === */
+.shamsi-calendar {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    padding: 10px 5px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    margin-bottom: 10px;
+}
+.shamsi-calendar::-webkit-scrollbar { height: 4px; }
+.shamsi-calendar::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 4px; }
+.shamsi-day {
+    min-width: 45px;
+    text-align: center;
+    padding: 8px 4px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+    border: 1px solid transparent;
+}
+.shamsi-day:hover { background: var(--panel); border-color: var(--line); }
+.shamsi-day.today {
+    background: linear-gradient(135deg, var(--gold), #b8860b);
+    color: #111;
+    font-weight: 900;
+    border-color: var(--gold);
+    box-shadow: 0 0 12px rgba(212,175,55,0.4);
+}
+.shamsi-day .day-num { font-size: 0.9rem; font-weight: 700; display: block; }
+.shamsi-day .day-name { font-size: 0.55rem; color: var(--muted); display: block; margin-top: 3px; }
+.shamsi-day.today .day-name { color: #333; }
 </style>
 </head>
 <body class="dark">
@@ -164,7 +217,7 @@ html{font-size:calc(16px * var(--font-scale,1))}
         <button class="skip-btn" onclick="closeOnboarding()">رد کردن</button>
         <div class="slide active" id="slide-1"><span class="onboarding-icon">💎</span><div class="onboarding-title">به فاسان خوش آمدی</div><div class="onboarding-text">اینجا جاییه که ثروتت رو تقسیم می‌کنی. با جیب‌های بقا، رشد و دوپامین، مسیر مالی‌ات رو هموار کن.</div><button class="onboarding-btn" onclick="nextSlide(2)">بعدی</button></div>
         <div class="slide" id="slide-2"><span class="onboarding-icon">🤝</span><div class="onboarding-title">حساب و کتاب با رفقا</div><div class="onboarding-text">با دفترچه قرض‌ها، دقیقاً می‌دونی چقدر طلبکاری و چقدر بدهکار. مخاطبین پرکاربردت هم همیشه ذخیره می‌شن.</div><button class="onboarding-btn" onclick="nextSlide(3)">بعدی</button></div>
-        <div class="slide" id="slide-3"><span class="onboarding-icon">🎯</span><div class="onboarding-title">آینده‌ات رو بساز</div><div class="onboarding-text">اهداف مالی و شخصیت رو تعیین کن، چک‌لیست بساز، پیشرفتت رو ببین و برای رسیدن بهشون قدم برداری.</div><button class="onboarding-btn" onclick="closeOnboarding()">شروع مدیریت هوشمند آسان</button></div>
+        <div class="slide" id="slide-3"><span class="onboarding-icon">🎯</span><div class="onboarding-title">آینده‌ات رو بساز</div><div class="onboarding-text">اهداف مالی و شخصیت رو تعیین کن، قدم‌های اجرایی براش بنویس و پیشرفتت رو ببین.</div><button class="onboarding-btn" onclick="closeOnboarding()">شروع مدیریت هوشمند آسان</button></div>
     </div>
 </div>
 
@@ -297,7 +350,6 @@ html{font-size:calc(16px * var(--font-scale,1))}
 <section class="panel" id="planner">
     <div class="section-title"><h3>برنامه‌ریز هوشمند</h3></div>
 
-    <!-- داشبورد خلاصه اهداف -->
     <div class="goal-dashboard" id="goalDashboard"></div>
 
     <div class="tabs">
@@ -305,7 +357,6 @@ html{font-size:calc(16px * var(--font-scale,1))}
         <button class="tab-btn" onclick="switchInnerTab('new-goal', event)">➕ هدف جدید</button>
     </div>
 
-    <!-- لیست اهداف -->
     <div class="inner-panel active" id="all-goals">
         <div class="card">
             <div class="task-toolbar" style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
@@ -316,7 +367,6 @@ html{font-size:calc(16px * var(--font-scale,1))}
         </div>
     </div>
 
-    <!-- هدف جدید -->
     <div class="inner-panel" id="new-goal">
         <div class="card">
             <h3 style="margin-top:0;color:var(--gold)">ساخت هدف / برنامه جدید</h3>
@@ -354,6 +404,11 @@ html{font-size:calc(16px * var(--font-scale,1))}
                 </div>
 
                 <div class="field full">
+                    <label>روزنگار شمسی (برای انتخاب سریع تاریخ پایان)</label>
+                    <div class="shamsi-calendar" id="shamsiCalendar"></div>
+                </div>
+
+                <div class="field full">
                     <label>تاریخ شروع (اختیاری)</label>
                     <div style="display:flex;gap:5px;align-items:center">
                         <input id="goalStartYear" type="number" placeholder="سال" style="width:30%">
@@ -384,10 +439,10 @@ html{font-size:calc(16px * var(--font-scale,1))}
                 </div>
 
                 <div class="field full">
-                    <label>زیرهدف‌ها (چک‌لیست)</label>
+                    <label>قدم‌های رسیدن به هدف (چک‌لیست)</label>
                     <div id="subtaskList" class="subtask-list"></div>
-                    <input id="newSubtask" placeholder="عنوان زیرهدف جدید..." style="margin-top:5px">
-                    <button type="button" class="btn mini-gold" onclick="addSubtask()" style="margin-top:5px">+ افزودن زیرهدف</button>
+                    <input id="newSubtask" placeholder="عنوان قدم جدید..." style="margin-top:5px">
+                    <button type="button" class="btn mini-gold" onclick="addSubtask()" style="margin-top:5px">+ افزودن قدم</button>
                 </div>
 
                 <div class="field full"><label>توضیحات</label><textarea id="goalNote" placeholder="توضیحات اختیاری..."></textarea></div>
@@ -398,7 +453,6 @@ html{font-size:calc(16px * var(--font-scale,1))}
         </div>
     </div>
 
-    <!-- راهنمای جیب‌ها (همون‌جا بمونه) -->
     <div class="card" style="margin-top:15px">
         <h3 style="margin-top:0;color:var(--gold)">راهنمای استفاده از جیب‌ها</h3>
         <div style="font-size:0.85rem; line-height:2; color:var(--muted)">
@@ -464,7 +518,7 @@ html{font-size:calc(16px * var(--font-scale,1))}
   </div>
 </section>
 
-<footer>FASAN LUXURY EDITION · v6.0</footer>
+<footer>FASAN LUXURY EDITION · v6.1</footer>
 </div>
 
 <nav class="bottom-nav">
@@ -508,6 +562,14 @@ function jalaliToISO(jy, jm, jd) {
     }
     return null;
 }
+function isoToJalali(iso) {
+    if(!iso) return '';
+    const [y,m,d] = iso.split('-').map(Number);
+    const fmt = new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn', {year:'numeric',month:'numeric',day:'numeric',timeZone:'UTC'});
+    const parts = fmt.formatToParts(new Date(Date.UTC(y,m-1,d,12)));
+    const o = {}; parts.forEach(p => { if(p.type !== 'literal') o[p.type] = p.value });
+    return `${o.year}/${padZero(o.month)}/${padZero(o.day)}`;
+}
 window.fillTodayDate = function(prefix) {
     let t = getTodayJalali();
     document.getElementById(prefix+'Year').value = t.year;
@@ -544,6 +606,7 @@ let goalCategories = JSON.parse(localStorage.getItem('fasan_goal_categories')) |
 ];
 let selectedGoalCategory = goalCategories[0].id;
 let archive = JSON.parse(localStorage.getItem('fasan_archive')) || [];
+let tempSubtasks = [];
 
 function load(){ try{ let raw=localStorage.getItem(KEY); let x=JSON.parse(raw); if(x&&Array.isArray(x.categories)) return x; }catch(e){} return {categories:structuredClone(defaults),transactions:[]}; }
 function persist(){ localStorage.setItem(KEY,JSON.stringify(state)) }
@@ -862,7 +925,6 @@ window.deleteGoal = function(id) {
     }
 };
 
-let tempSubtasks = [];
 window.addSubtask = function() {
     let input = document.getElementById('newSubtask');
     let title = input.value.trim();
@@ -899,7 +961,7 @@ document.getElementById('customCategoryInput').addEventListener('keypress', func
 
 function renderGoalCategories() {
     document.getElementById('goalCategoryContainer').innerHTML = goalCategories.map(c=>`
-        <button class="tag-btn ${selectedGoalCategory===c.id?'selected':''}" onclick="selectGoalCategory('${c.id}')">${c.icon} ${esc(c.name)}</button>
+        <button class="goal-cat-btn ${selectedGoalCategory===c.id?'selected':''}" onclick="selectGoalCategory('${c.id}')">${c.icon} ${esc(c.name)}</button>
     `).join('');
 }
 window.selectGoalCategory = function(id) {
@@ -910,6 +972,34 @@ window.selectGoalCategory = function(id) {
 window.toggleFinancialFields = function() {
     let type = document.getElementById('goalType').value;
     document.querySelectorAll('.financial-field').forEach(el=>el.style.display = type==='financial'?'block':'none');
+};
+
+// === نوار تقویم شمسی ===
+function renderShamsiCalendar() {
+    const today = getTodayJalali();
+    const monthNames = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+    const dayNames = ['ش','ی','د','س','چ','پ','ج'];
+    let daysInMonth = 31;
+    if (today.month >= 7 && today.month <= 11) daysInMonth = 30;
+    if (today.month === 12) daysInMonth = 29;
+    let html = '';
+    for (let d = 1; d <= daysInMonth; d++) {
+        let iso = jalaliToISO(today.year, today.month, d);
+        let wd = iso ? getWeekdayName(iso) : '';
+        let dayIdx = iso ? new Date(iso).getDay() : 0;
+        let isToday = d === today.day;
+        html += `<div class="shamsi-day ${isToday?'today':''}" onclick="selectCalendarDay(${today.year},${today.month},${d})">
+            <span class="day-num">${fmt(d)}</span>
+            <span class="day-name">${dayNames[(dayIdx+1)%7] || ''}</span>
+        </div>`;
+    }
+    document.getElementById('shamsiCalendar').innerHTML = html;
+}
+window.selectCalendarDay = function(y, m, d) {
+    document.getElementById('goalEndYear').value = y;
+    document.getElementById('goalEndMonth').value = m;
+    document.getElementById('goalEndDay').value = d;
+    document.getElementById('goalEndDay').scrollIntoView({behavior:'smooth', block:'center'});
 };
 
 document.getElementById('saveGoalBtn').onclick = () => {
@@ -1054,6 +1144,7 @@ let savedBg=localStorage.getItem('fasan_bg'); if(savedBg)document.body.style.set
 
 renderTxCategories();
 renderGoalCategories();
+renderShamsiCalendar();
 checkOnboarding();
 render();
 
