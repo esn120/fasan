@@ -129,6 +129,32 @@ footer{text-align:center;color:var(--muted);font-size:.7rem;padding:30px 0}
 html{font-size:calc(16px * var(--font-scale,1))}
 @media(max-width:850px){.grid,.settings-layout,.planner-grid,.content{grid-template-columns:1fr}}
 @media(max-width:520px){.app{padding:13px}.hero{flex-direction:column;align-items:flex-start;gap:15px}.grid{grid-template-columns:repeat(2,1fr);gap:9px}.card{padding:14px}.brand h1{font-size:1.2rem}.actions .btn{padding:8px 12px;font-size:.75rem}.form-grid{grid-template-columns:1fr}.task-form{grid-template-columns:1fr}}
+
+/* === استایل‌های جدید تب برنامه‌ریز === */
+.goal-dashboard { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
+.goal-stat-box { flex: 1; min-width: 90px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center; }
+.goal-stat-box b { display: block; font-size: 1.2rem; color: var(--gold); }
+.goal-stat-box span { font-size: 0.65rem; color: var(--muted); }
+.goal-card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 15px; margin-bottom: 12px; position: relative; overflow: hidden; }
+.goal-card.overdue { border-color: var(--danger); }
+.goal-card.done { opacity: 0.7; }
+.goal-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.goal-title { font-size: 0.95rem; font-weight: 900; }
+.goal-meta { font-size: 0.65rem; color: var(--muted); margin-top: 4px; }
+.goal-priority { padding: 2px 8px; border-radius: 10px; font-size: 0.6rem; font-weight: bold; }
+.goal-priority.high { background: #f8dfdc; color: #a33d35; }
+.goal-priority.medium { background: #f7edcf; color: #8a6817; }
+.goal-priority.low { background: #dceee4; color: #286b4d; }
+.goal-progress { margin-top: 10px; }
+.goal-progress-bar { height: 8px; background: var(--line); border-radius: 8px; overflow: hidden; }
+.goal-progress-fill { height: 100%; background: var(--gold); transition: width 0.5s; }
+.goal-actions { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+.goal-category-badge { display: inline-block; padding: 3px 10px; border-radius: 15px; font-size: 0.6rem; font-weight: bold; margin-bottom: 5px; }
+.subtask-list { margin-top: 10px; padding-right: 10px; border-right: 2px solid var(--line); }
+.subtask-item { display: flex; align-items: center; gap: 8px; font-size: 0.7rem; padding: 4px 0; color: var(--muted); cursor: pointer; }
+.subtask-item input { width: auto; }
+.subtask-item.done { text-decoration: line-through; opacity: 0.6; }
+#customCategoryInput { margin-top: 8px; display: none; }
 </style>
 </head>
 <body class="dark">
@@ -138,7 +164,7 @@ html{font-size:calc(16px * var(--font-scale,1))}
         <button class="skip-btn" onclick="closeOnboarding()">رد کردن</button>
         <div class="slide active" id="slide-1"><span class="onboarding-icon">💎</span><div class="onboarding-title">به فاسان خوش آمدی</div><div class="onboarding-text">اینجا جاییه که ثروتت رو تقسیم می‌کنی. با جیب‌های بقا، رشد و دوپامین، مسیر مالی‌ات رو هموار کن.</div><button class="onboarding-btn" onclick="nextSlide(2)">بعدی</button></div>
         <div class="slide" id="slide-2"><span class="onboarding-icon">🤝</span><div class="onboarding-title">حساب و کتاب با رفقا</div><div class="onboarding-text">با دفترچه قرض‌ها، دقیقاً می‌دونی چقدر طلبکاری و چقدر بدهکار. مخاطبین پرکاربردت هم همیشه ذخیره می‌شن.</div><button class="onboarding-btn" onclick="nextSlide(3)">بعدی</button></div>
-        <div class="slide" id="slide-3"><span class="onboarding-icon">🎯</span><div class="onboarding-title">آینده‌ات رو بساز</div><div class="onboarding-text">اهداف مالیت رو تعیین کن، درصد پیشرفتت رو ببین و برای رسیدن بهشون قدم برداری. وقتشه شروع کنیم!</div><button class="onboarding-btn" onclick="closeOnboarding()">شروع مدیریت هوشمند آسان</button></div>
+        <div class="slide" id="slide-3"><span class="onboarding-icon">🎯</span><div class="onboarding-title">آینده‌ات رو بساز</div><div class="onboarding-text">اهداف مالی و شخصیت رو تعیین کن، چک‌لیست بساز، پیشرفتت رو ببین و برای رسیدن بهشون قدم برداری.</div><button class="onboarding-btn" onclick="closeOnboarding()">شروع مدیریت هوشمند آسان</button></div>
     </div>
 </div>
 
@@ -269,75 +295,110 @@ html{font-size:calc(16px * var(--font-scale,1))}
 </section>
 
 <section class="panel" id="planner">
+    <div class="section-title"><h3>برنامه‌ریز هوشمند</h3></div>
+
+    <!-- داشبورد خلاصه اهداف -->
+    <div class="goal-dashboard" id="goalDashboard"></div>
+
     <div class="tabs">
-        <button class="tab-btn active" onclick="switchInnerTab('tasks-inner', event)">برنامه‌های مالی</button>
-        <button class="tab-btn" onclick="switchInnerTab('goals-inner', event)">اهداف مالی</button>
+        <button class="tab-btn active" onclick="switchInnerTab('all-goals', event)">همه اهداف</button>
+        <button class="tab-btn" onclick="switchInnerTab('new-goal', event)">➕ هدف جدید</button>
     </div>
 
-    <div class="inner-panel active" id="tasks-inner">
-         <div class="planner-grid">
-          <div class="card">
-           <h3 style="margin-top:0;color:var(--gold)">برنامه جدید</h3>
-           <div class="task-form">
-            <div class="field full"><input id="taskTitle" placeholder="عنوان برنامه (مثلاً قسط وام)"></div>
-            <div class="field">
-                <label>دسته</label>
-                <select id="taskCategory">
-                    <option value="bill">قبض و تعهد</option>
-                    <option value="saving">پس‌انداز</option>
-                    <option value="buy">خرید</option>
-                    <option value="other">سایر</option>
-                </select>
+    <!-- لیست اهداف -->
+    <div class="inner-panel active" id="all-goals">
+        <div class="card">
+            <div class="task-toolbar" style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+                <select id="goalFilter"><option value="all">همه</option><option value="active">فعال</option><option value="done">انجام‌شده</option><option value="overdue">عقب‌افتاده</option></select>
+                <select id="goalSort"><option value="date">مرتب‌سازی تاریخ</option><option value="priority">اولویت</option><option value="progress">پیشرفت</option></select>
             </div>
-            <div class="field">
-                <label>مبلغ (اختیاری)</label>
-                <input id="taskAmount" type="text" inputmode="numeric" placeholder="۰" oninput="formatAmount(this)">
-            </div>
-            <div class="field full">
-                <label>تاریخ (شمسی)</label>
-                <div style="display:flex;gap:5px;align-items:center">
-                    <input id="taskYear" type="number" placeholder="سال" style="width:30%">
-                    <input id="taskMonth" type="number" placeholder="ماه" min="1" max="12" style="width:25%">
-                    <input id="taskDay" type="number" placeholder="روز" min="1" max="31" style="width:25%">
-                    <button type="button" class="btn mini-gold" onclick="fillTodayDate('task')">امروز</button>
-                </div>
-            </div>
-            <div class="field full">
-                <label>یادآور (اختیاری)</label>
-                <div style="display:flex;gap:5px;align-items:center">
-                    <input id="taskReminder" type="time" style="width:50%">
-                    <label style="display:flex;align-items:center;gap:5px;font-size:0.75rem;color:var(--muted)">
-                        <input type="checkbox" id="taskAlarm" style="width:auto"> فعال
-                    </label>
-                </div>
-            </div>
-            <div class="field full"><textarea id="taskNote" placeholder="توضیحات"></textarea></div>
-           </div>
-           <div class="form-actions"><button class="btn primary" id="addTaskBtn">ثبت برنامه</button></div>
-          </div>
-         </div>
-         <div class="card" style="margin-top:15px">
-          <div class="section-title" style="margin-top:0"><h3>فهرست برنامه‌ها</h3><span id="taskListCount" style="color:var(--muted);font-size:0.8rem"></span></div>
-          <div class="task-toolbar" style="display:flex;gap:8px;margin-bottom:10px">
-           <select id="taskFilter"><option value="all">همه</option><option value="pending">در انتظار</option><option value="done">انجام‌شده</option></select>
-           <select id="taskSort"><option value="date">مرتب‌سازی تاریخ</option><option value="amount">مرتب‌سازی مبلغ</option></select>
-          </div>
-          <div id="taskList" class="transaction-list"></div>
-         </div>
+            <div id="goalsList"></div>
+        </div>
     </div>
 
-    <div class="inner-panel" id="goals-inner">
-         <div class="card">
-             <h3 style="margin-top:0;color:var(--gold)">هدف جدید</h3>
-             <div class="form-grid">
-                 <div class="field full"><label>عنوان هدف</label><input id="goalTitle" placeholder="مثلاً سفر به دبی"></div>
-                 <div class="field"><label>مبلغ کل (تومان)</label><input id="goalTarget" type="text" inputmode="numeric" placeholder="۵۰,۰۰۰,۰۰۰" oninput="formatAmount(this)"></div>
-                 <div class="field"><label>پس‌انداز فعلی</label><input id="goalSaved" type="text" inputmode="numeric" placeholder="۵,۰۰۰,۰۰۰" oninput="formatAmount(this)"></div>
-             </div>
-             <div class="form-actions"><button class="btn primary" id="saveGoalBtn">افزودن هدف</button></div>
-         </div>
-         <div class="grid" id="goalsList" style="margin-top:15px"></div>
+    <!-- هدف جدید -->
+    <div class="inner-panel" id="new-goal">
+        <div class="card">
+            <h3 style="margin-top:0;color:var(--gold)">ساخت هدف / برنامه جدید</h3>
+            <div class="form-grid">
+                <div class="field full"><label>عنوان هدف</label><input id="goalTitle" placeholder="مثلاً سفر به دبی یا ورزش روزانه"></div>
+                
+                <div class="field full">
+                    <label>دسته‌بندی</label>
+                    <div class="tags-container" id="goalCategoryContainer"></div>
+                    <button class="add-tag-btn" onclick="showNewCategoryInput()">+ دسته جدید</button>
+                    <input id="customCategoryInput" type="text" placeholder="نام دسته جدید..." style="margin-top:5px">
+                </div>
+
+                <div class="field">
+                    <label>نوع هدف</label>
+                    <select id="goalType" onchange="toggleFinancialFields()">
+                        <option value="financial">مالی (با مبلغ)</option>
+                        <option value="nonfinancial">غیرمالی (فقط چک‌لیست)</option>
+                    </select>
+                </div>
+
+                <div class="field"><label>اولویت</label>
+                    <select id="goalPriority">
+                        <option value="high">خیلی مهم</option>
+                        <option value="medium" selected>مهم</option>
+                        <option value="low">کم</option>
+                    </select>
+                </div>
+
+                <div class="field financial-field"><label>مبلغ کل (تومان)</label><input id="goalTarget" type="text" inputmode="numeric" placeholder="۵۰,۰۰۰,۰۰۰" oninput="formatAmount(this)"></div>
+                <div class="field financial-field"><label>پس‌انداز فعلی</label><input id="goalSaved" type="text" inputmode="numeric" placeholder="۰" oninput="formatAmount(this)"></div>
+                <div class="field full financial-field">
+                    <label>واریز از جیب:</label>
+                    <select id="goalWallet"></select>
+                </div>
+
+                <div class="field full">
+                    <label>تاریخ شروع (اختیاری)</label>
+                    <div style="display:flex;gap:5px;align-items:center">
+                        <input id="goalStartYear" type="number" placeholder="سال" style="width:30%">
+                        <input id="goalStartMonth" type="number" placeholder="ماه" min="1" max="12" style="width:25%">
+                        <input id="goalStartDay" type="number" placeholder="روز" min="1" max="31" style="width:25%">
+                        <button type="button" class="btn mini-gold" onclick="fillTodayDate('goalStart')">امروز</button>
+                    </div>
+                </div>
+
+                <div class="field full">
+                    <label>تاریخ پایان (اختیاری)</label>
+                    <div style="display:flex;gap:5px;align-items:center">
+                        <input id="goalEndYear" type="number" placeholder="سال" style="width:30%">
+                        <input id="goalEndMonth" type="number" placeholder="ماه" min="1" max="12" style="width:25%">
+                        <input id="goalEndDay" type="number" placeholder="روز" min="1" max="31" style="width:25%">
+                        <button type="button" class="btn mini-gold" onclick="fillTodayDate('goalEnd')">امروز</button>
+                    </div>
+                </div>
+
+                <div class="field full">
+                    <label>یادآور (اختیاری)</label>
+                    <div style="display:flex;gap:5px;align-items:center">
+                        <input id="goalReminder" type="time" style="width:50%">
+                        <label style="display:flex;align-items:center;gap:5px;font-size:0.75rem;color:var(--muted)">
+                            <input type="checkbox" id="goalAlarm" style="width:auto"> فعال
+                        </label>
+                    </div>
+                </div>
+
+                <div class="field full">
+                    <label>زیرهدف‌ها (چک‌لیست)</label>
+                    <div id="subtaskList" class="subtask-list"></div>
+                    <input id="newSubtask" placeholder="عنوان زیرهدف جدید..." style="margin-top:5px">
+                    <button type="button" class="btn mini-gold" onclick="addSubtask()" style="margin-top:5px">+ افزودن زیرهدف</button>
+                </div>
+
+                <div class="field full"><label>توضیحات</label><textarea id="goalNote" placeholder="توضیحات اختیاری..."></textarea></div>
+            </div>
+            <div class="form-actions">
+                <button class="btn primary" id="saveGoalBtn">ساخت هدف</button>
+            </div>
+        </div>
     </div>
+
+    <!-- راهنمای جیب‌ها (همون‌جا بمونه) -->
     <div class="card" style="margin-top:15px">
         <h3 style="margin-top:0;color:var(--gold)">راهنمای استفاده از جیب‌ها</h3>
         <div style="font-size:0.85rem; line-height:2; color:var(--muted)">
@@ -403,7 +464,7 @@ html{font-size:calc(16px * var(--font-scale,1))}
   </div>
 </section>
 
-<footer>FASAN LUXURY EDITION · v5.0</footer>
+<footer>FASAN LUXURY EDITION · v6.0</footer>
 </div>
 
 <nav class="bottom-nav">
@@ -472,8 +533,16 @@ let customTags = JSON.parse(localStorage.getItem('fasan_tags')) || ['حقوق', 
 let contacts = JSON.parse(localStorage.getItem('fasan_contacts')) || [];
 let reasons = JSON.parse(localStorage.getItem('fasan_reasons')) || ['تعمیر ماشین', 'خرید لپ‌تاپ', 'وام'];
 let loans = JSON.parse(localStorage.getItem('fasan_loans')) || [];
-let goals = JSON.parse(localStorage.getItem('fasan_goals')) || [];
-let tasks = JSON.parse(localStorage.getItem('fasan_tasks')) || [];
+let goals = JSON.parse(localStorage.getItem('fasan_goals_v6')) || [];
+let goalCategories = JSON.parse(localStorage.getItem('fasan_goal_categories')) || [
+    { id: 'financial', name: 'مالی', icon: '🏦', color: '#d4af37' },
+    { id: 'personal', name: 'شخصی', icon: '🧘', color: '#2e7d32' },
+    { id: 'health', name: 'سلامتی', icon: '💚', color: '#e91e63' },
+    { id: 'study', name: 'تحصیلی', icon: '📚', color: '#1e88e5' },
+    { id: 'work', name: 'کاری', icon: '💼', color: '#ff9800' },
+    { id: 'fun', name: 'سرگرمی', icon: '🎮', color: '#9c27b0' }
+];
+let selectedGoalCategory = goalCategories[0].id;
 let archive = JSON.parse(localStorage.getItem('fasan_archive')) || [];
 
 function load(){ try{ let raw=localStorage.getItem(KEY); let x=JSON.parse(raw); if(x&&Array.isArray(x.categories)) return x; }catch(e){} return {categories:structuredClone(defaults),transactions:[]}; }
@@ -519,7 +588,7 @@ function render(){
         </div>`
     }).join('');
     
-    renderTransactions(); renderSettings(); renderTags(); renderContacts(); renderReasons(); renderLoans(); renderTasks(); renderGoals(); renderArchive();
+    renderTransactions(); renderSettings(); renderTags(); renderContacts(); renderReasons(); renderLoans(); renderGoals(); renderGoalDashboard(); renderArchive();
 }
 
 function switchTab(id){document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));setTimeout(()=>document.getElementById(id).classList.add('active'), 50);document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.target===id))}
@@ -531,6 +600,7 @@ window.toggleTxCategory = function() {
 }
 function renderTxCategories() {
     document.getElementById('txCategory').innerHTML = state.categories.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+    document.getElementById('goalWallet').innerHTML = state.categories.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
 }
 function renderTransactions(){
     let sorted=[...state.transactions].sort((a,b)=>b.createdAt-a.createdAt);
@@ -665,86 +735,241 @@ function renderLoans(){document.getElementById('loansList').innerHTML=loans.map(
 window.settleLoan=id=>{let l=loans.find(x=>x.id===id);if(l)l.status='settled';localStorage.setItem('fasan_loans',JSON.stringify(loans));renderLoans()};
 window.deleteLoan=id=>{if(confirm('حذف شود؟')){loans=loans.filter(x=>x.id!==id);localStorage.setItem('fasan_loans',JSON.stringify(loans));renderLoans()}};
 
-// --- بخش برنامه‌ها (Planner) ---
-const taskCategories = {
-    bill: { name: 'قبض و تعهد', icon: '🧾', color: '#e53935' },
-    saving: { name: 'پس‌انداز', icon: '🏦', color: '#1e88e5' },
-    buy: { name: 'خرید', icon: '🛒', color: '#ffb300' },
-    other: { name: 'سایر', icon: '📌', color: '#7a9b8a' }
-};
-
-document.getElementById('addTaskBtn').onclick=()=>{
-    let title=document.getElementById('taskTitle').value.trim();
-    let amount=getRawAmount('taskAmount');
-    let time=document.getElementById('taskReminder').value;
-    let alarm=document.getElementById('taskAlarm').checked;
-    let note=document.getElementById('taskNote').value.trim();
-    let category=document.getElementById('taskCategory').value;
-    let jy=Number(document.getElementById('taskYear').value)||getTodayJalali().year;
-    let jm=Number(document.getElementById('taskMonth').value)||getTodayJalali().month;
-    let jd=Number(document.getElementById('taskDay').value)||getTodayJalali().day;
-    let date = jalaliToISO(jy, jm, jd);
-    let dateStr = `${jy}/${padZero(jm)}/${padZero(jd)}`;
-    if(!title) { alert('عنوان برنامه را وارد کنید'); return; }
-    if(!date) { alert('تاریخ معتبر نیست'); return; }
-    tasks.push({id:crypto.randomUUID(),title,amount,category,date,dateStr,time,alarm,note,status:'pending',createdAt:Date.now()});
-    localStorage.setItem('fasan_tasks',JSON.stringify(tasks));
-    renderTasks();
-    document.getElementById('taskTitle').value='';
-    document.getElementById('taskAmount').value='';
-    document.getElementById('taskNote').value='';
-    document.getElementById('taskYear').value='';
-    document.getElementById('taskMonth').value='';
-    document.getElementById('taskDay').value='';
-    document.getElementById('taskReminder').value='';
-    document.getElementById('taskAlarm').checked=false;
-    document.getElementById('taskCategory').value='bill';
-};
-
-function renderTasks(){
-    let filter=document.getElementById('taskFilter').value;
-    let sort=document.getElementById('taskSort').value;
-    let list=tasks.filter(t=>filter==='all'||t.status===filter);
-    list.sort((a,b)=>{
-        if(sort==='amount') return (b.amount||0)-(a.amount||0);
-        return String(a.date).localeCompare(String(b.date));
-    });
-    document.getElementById('taskListCount').textContent=fmt(list.length)+' مورد';
-    document.getElementById('taskList').innerHTML=list.map(t=>{
-        let cat = taskCategories[t.category] || taskCategories.other;
-        let isDone = t.status === 'done';
-        return `<div class="task-item ${isDone?'is-done':''}" style="border-right:4px solid ${cat.color}">
-            <div class="task-info">
-                <div class="tx-title">${cat.icon} ${esc(t.title)} ${t.amount ? '· '+fmt(t.amount)+' تومان' : ''}</div>
-                <div class="tx-meta">📅 ${t.dateStr} (${getWeekdayName(t.date)}) ${t.time ? '· 🕐 '+t.time : ''} ${t.alarm ? '· 🔔 آلارم فعال' : ''}</div>
-                ${t.note ? `<div class="tx-meta">${esc(t.note)}</div>` : ''}
-                <div class="task-status ${t.status}">${t.status==='done'?'✓ انجام شده':'در انتظار'}</div>
-            </div>
-            <div class="task-actions">
-                <button class="task-action" onclick="toggleTask('${t.id}')">${isDone?'↺ بازگشت':'✓ انجام شد'}</button>
-                <button class="task-action" onclick="editTask('${t.id}')">✎ ویرایش</button>
-                <button class="task-action" onclick="deleteTask('${t.id}')">× حذف</button>
-            </div>
-        </div>`;
-    }).join('') || '<div class="empty">هنوز برنامه‌ای ثبت نشده است.</div>';
+// === سیستم اهداف و برنامه‌ریز ===
+function renderGoalDashboard() {
+    let total = goals.length;
+    let done = goals.filter(g=>g.status==='done').length;
+    let active = goals.filter(g=>g.status!=='done').length;
+    let overdue = goals.filter(g=>g.status!=='done' && g.endDate && g.endDate < new Date().toISOString().slice(0,10)).length;
+    let avgProgress = total ? Math.round(goals.reduce((s,g)=>s+getGoalProgress(g),0)/total) : 0;
+    document.getElementById('goalDashboard').innerHTML = `
+        <div class="goal-stat-box"><b>${fmt(total)}</b><span>کل اهداف</span></div>
+        <div class="goal-stat-box"><b>${fmt(active)}</b><span>فعال</span></div>
+        <div class="goal-stat-box"><b>${fmt(done)}</b><span>انجام‌شده</span></div>
+        <div class="goal-stat-box"><b>${fmt(overdue)}</b><span>عقب‌افتاده</span></div>
+        <div class="goal-stat-box"><b>${fmt(avgProgress)}%</b><span>پیشرفت کل</span></div>
+    `;
 }
 
-window.toggleTask=id=>{let t=tasks.find(x=>x.id===id);if(t)t.status=t.status==='done'?'pending':'done';localStorage.setItem('fasan_tasks',JSON.stringify(tasks));renderTasks()};
-window.deleteTask=id=>{if(confirm('حذف شود؟')){tasks=tasks.filter(x=>x.id!==id);localStorage.setItem('fasan_tasks',JSON.stringify(tasks));renderTasks()}};
-window.editTask=id=>{
-    let t=tasks.find(x=>x.id===id); if(!t) return;
-    let title=prompt('عنوان جدید:', t.title); if(title===null) return;
-    let amount=prompt('مبلغ (به تومان):', t.amount||0); if(amount===null) return;
-    let dateStr=prompt('تاریخ شمسی (مثل ۱۴۰۵/۰۹/۲۱):', t.dateStr); if(dateStr===null) return;
-    let time=prompt('ساعت (مثل 14:30):', t.time||''); if(time===null) return;
-    let alarm=confirm('آلارم فعال باشد؟');
-    let note=prompt('توضیحات:', t.note||''); if(note===null) return;
-    Object.assign(t, {title, amount:Number(amount), dateStr, time, alarm, note});
-    localStorage.setItem('fasan_tasks', JSON.stringify(tasks));
-    renderTasks();
+function getGoalProgress(g) {
+    if(g.type === 'financial') {
+        return g.target > 0 ? Math.min(100, Math.round((g.saved / g.target) * 100)) : 0;
+    } else {
+        if(!g.subtasks || g.subtasks.length === 0) return g.status==='done'?100:0;
+        let done = g.subtasks.filter(s=>s.done).length;
+        return Math.round((done / g.subtasks.length) * 100);
+    }
+}
+
+function renderGoals() {
+    let filter = document.getElementById('goalFilter').value;
+    let sort = document.getElementById('goalSort').value;
+    let list = [...goals];
+    const todayISO = new Date().toISOString().slice(0,10);
+    if(filter === 'active') list = list.filter(g=>g.status!=='done');
+    else if(filter === 'done') list = list.filter(g=>g.status==='done');
+    else if(filter === 'overdue') list = list.filter(g=>g.status!=='done' && g.endDate && g.endDate < todayISO);
+
+    if(sort === 'priority') {
+        const rank = {high:0, medium:1, low:2};
+        list.sort((a,b)=>rank[a.priority]-rank[b.priority]);
+    } else if(sort === 'progress') {
+        list.sort((a,b)=>getGoalProgress(b)-getGoalProgress(a));
+    } else {
+        list.sort((a,b)=>String(a.endDate||'9999').localeCompare(String(b.endDate||'9999')));
+    }
+
+    document.getElementById('goalsList').innerHTML = list.map(g=>{
+        let cat = goalCategories.find(c=>c.id===g.category) || goalCategories[0];
+        let progress = getGoalProgress(g);
+        let isOverdue = g.status!=='done' && g.endDate && g.endDate < todayISO;
+        let isDone = g.status==='done';
+        let endDateStr = g.endDate ? isoToJalali(g.endDate) : '—';
+        let subtasksHtml = (g.subtasks||[]).map((s,idx)=>`
+            <label class="subtask-item ${s.done?'done':''}">
+                <input type="checkbox" ${s.done?'checked':''} onchange="toggleSubtask('${g.id}',${idx})">
+                ${esc(s.title)}
+            </label>
+        `).join('');
+        let financialHtml = g.type==='financial' ? `<div style="font-size:0.75rem;color:var(--muted);margin-top:5px">💰 ${fmt(g.saved)} از ${fmt(g.target)} تومان</div>` : '';
+        return `<div class="goal-card ${isOverdue?'overdue':''} ${isDone?'done':''}" style="border-right:4px solid ${cat.color}">
+            <div class="goal-header">
+                <div>
+                    <span class="goal-category-badge" style="background:${cat.color}22;color:${cat.color}">${cat.icon} ${esc(cat.name)}</span>
+                    <div class="goal-title">${esc(g.title)}</div>
+                    <div class="goal-meta">📅 پایان: ${endDateStr} ${isOverdue?'· ⚠️ عقب‌افتاده':''}</div>
+                </div>
+                <span class="goal-priority ${g.priority}">${g.priority==='high'?'خیلی مهم':g.priority==='medium'?'مهم':'کم'}</span>
+            </div>
+            ${financialHtml}
+            <div class="goal-progress">
+                <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--muted)"><span>پیشرفت</span><span>${progress}%</span></div>
+                <div class="goal-progress-bar"><div class="goal-progress-fill" style="width:${progress}%"></div></div>
+            </div>
+            ${subtasksHtml ? `<div class="subtask-list">${subtasksHtml}</div>` : ''}
+            <div class="goal-actions">
+                ${g.type==='financial' && !isDone ? `<button class="btn mini-gold" onclick="addToGoal('${g.id}')">＋ واریز</button>` : ''}
+                <button class="btn" onclick="toggleGoalDone('${g.id}')">${isDone?'↺ بازگشت':'✓ تکمیل'}</button>
+                <button class="btn" onclick="editGoal('${g.id}')">✎</button>
+                <button class="btn danger" onclick="deleteGoal('${g.id}')">×</button>
+            </div>
+        </div>`;
+    }).join('') || '<div class="empty">هنوز هدفی ثبت نشده است.</div>';
+}
+
+window.toggleSubtask = function(goalId, idx) {
+    let g = goals.find(x=>x.id===goalId); if(!g || !g.subtasks) return;
+    g.subtasks[idx].done = !g.subtasks[idx].done;
+    localStorage.setItem('fasan_goals_v6', JSON.stringify(goals));
+    renderGoals(); renderGoalDashboard();
 };
-document.getElementById('taskFilter').addEventListener('change', renderTasks);
-document.getElementById('taskSort').addEventListener('change', renderTasks);
+window.toggleGoalDone = function(id) {
+    let g = goals.find(x=>x.id===id); if(!g) return;
+    g.status = g.status==='done' ? 'active' : 'done';
+    localStorage.setItem('fasan_goals_v6', JSON.stringify(goals));
+    renderGoals(); renderGoalDashboard();
+};
+window.addToGoal = function(id) {
+    let g = goals.find(x=>x.id===id); if(!g) return;
+    let amount = Number(prompt('مبلغ واریزی به هدف (تومان):'));
+    if(!amount || amount <= 0) return;
+    let walletId = prompt('از کدوم جیب؟ (survival/dopamine/growth/buffer)', 'growth');
+    let cat = state.categories.find(c=>c.id===walletId);
+    if(!cat || cat.balance < amount) { alert('موجودی جیب کافی نیست یا جیب معتبر نیست.'); return; }
+    cat.balance -= amount;
+    cat.limit -= amount;
+    g.saved += amount;
+    persist();
+    localStorage.setItem('fasan_goals_v6', JSON.stringify(goals));
+    render(); renderGoals(); renderGoalDashboard();
+};
+window.editGoal = function(id) {
+    let g = goals.find(x=>x.id===id); if(!g) return;
+    let title = prompt('عنوان جدید:', g.title); if(title===null) return;
+    let target = g.type==='financial' ? Number(prompt('مبلغ کل:', g.target)) : 0;
+    let saved = g.type==='financial' ? Number(prompt('پس‌انداز فعلی:', g.saved)) : 0;
+    let endDateStr = prompt('تاریخ پایان (مثل ۱۴۰۵/۰۹/۲۱):', g.endDate?isoToJalali(g.endDate):'');
+    let endDate = endDateStr ? jalaliToISO(...endDateStr.split('/').map(Number)) : null;
+    Object.assign(g, {title, target, saved, endDate});
+    localStorage.setItem('fasan_goals_v6', JSON.stringify(goals));
+    renderGoals(); renderGoalDashboard();
+};
+window.deleteGoal = function(id) {
+    if(confirm('حذف شود؟')) {
+        goals = goals.filter(x=>x.id!==id);
+        localStorage.setItem('fasan_goals_v6', JSON.stringify(goals));
+        renderGoals(); renderGoalDashboard();
+    }
+};
+
+let tempSubtasks = [];
+window.addSubtask = function() {
+    let input = document.getElementById('newSubtask');
+    let title = input.value.trim();
+    if(!title) return;
+    tempSubtasks.push({title, done:false});
+    input.value = '';
+    renderTempSubtasks();
+};
+function renderTempSubtasks() {
+    document.getElementById('subtaskList').innerHTML = tempSubtasks.map((s,idx)=>`<div class="subtask-item">✅ ${esc(s.title)} <button class="mini" onclick="removeTempSubtask(${idx})">×</button></div>`).join('');
+}
+window.removeTempSubtask = function(idx) {
+    tempSubtasks.splice(idx,1);
+    renderTempSubtasks();
+};
+
+window.showNewCategoryInput = function() {
+    let input = document.getElementById('customCategoryInput');
+    input.style.display = 'block';
+    input.focus();
+};
+document.getElementById('customCategoryInput').addEventListener('keypress', function(e) {
+    if(e.key === 'Enter') {
+        let name = this.value.trim();
+        if(!name) return;
+        let newCat = { id: 'cat_'+Date.now(), name, icon: '📌', color: '#7a9b8a' };
+        goalCategories.push(newCat);
+        localStorage.setItem('fasan_goal_categories', JSON.stringify(goalCategories));
+        this.value = '';
+        this.style.display = 'none';
+        renderGoalCategories();
+    }
+});
+
+function renderGoalCategories() {
+    document.getElementById('goalCategoryContainer').innerHTML = goalCategories.map(c=>`
+        <button class="tag-btn ${selectedGoalCategory===c.id?'selected':''}" onclick="selectGoalCategory('${c.id}')">${c.icon} ${esc(c.name)}</button>
+    `).join('');
+}
+window.selectGoalCategory = function(id) {
+    selectedGoalCategory = id;
+    renderGoalCategories();
+};
+
+window.toggleFinancialFields = function() {
+    let type = document.getElementById('goalType').value;
+    document.querySelectorAll('.financial-field').forEach(el=>el.style.display = type==='financial'?'block':'none');
+};
+
+document.getElementById('saveGoalBtn').onclick = () => {
+    let title = document.getElementById('goalTitle').value.trim();
+    if(!title) { alert('عنوان هدف را وارد کنید'); return; }
+    let type = document.getElementById('goalType').value;
+    let priority = document.getElementById('goalPriority').value;
+    let target = type==='financial' ? getRawAmount('goalTarget') : 0;
+    let saved = type==='financial' ? getRawAmount('goalSaved') : 0;
+    let startDate = jalaliToISO(Number(document.getElementById('goalStartYear').value)||getTodayJalali().year, Number(document.getElementById('goalStartMonth').value)||getTodayJalali().month, Number(document.getElementById('goalStartDay').value)||getTodayJalali().day);
+    let endDate = jalaliToISO(Number(document.getElementById('goalEndYear').value)||getTodayJalali().year, Number(document.getElementById('goalEndMonth').value)||getTodayJalali().month, Number(document.getElementById('goalEndDay').value)||getTodayJalali().day);
+    let alarm = document.getElementById('goalAlarm').checked;
+    let reminder = document.getElementById('goalReminder').value;
+    let note = document.getElementById('goalNote').value.trim();
+    let walletId = document.getElementById('goalWallet').value;
+
+    if(type==='financial' && saved > 0) {
+        let cat = state.categories.find(c=>c.id===walletId);
+        if(!cat || cat.balance < saved) { alert('موجودی جیب انتخابی برای واریز اولیه کافی نیست.'); return; }
+        cat.balance -= saved;
+        cat.limit -= saved;
+        persist();
+    }
+
+    let newGoal = {
+        id: crypto.randomUUID(),
+        title, type, priority, target, saved, walletId,
+        startDate, endDate, reminder, alarm, note,
+        category: selectedGoalCategory,
+        subtasks: tempSubtasks,
+        status: 'active',
+        createdAt: Date.now()
+    };
+    goals.push(newGoal);
+    localStorage.setItem('fasan_goals_v6', JSON.stringify(goals));
+    tempSubtasks = [];
+    renderTempSubtasks();
+    clearGoalForm();
+    render(); renderGoals(); renderGoalDashboard();
+    switchInnerTab('all-goals', {target: document.querySelector('#planner .tab-btn')});
+};
+
+function clearGoalForm() {
+    document.getElementById('goalTitle').value = '';
+    document.getElementById('goalTarget').value = '';
+    document.getElementById('goalSaved').value = '';
+    document.getElementById('goalNote').value = '';
+    document.getElementById('goalStartYear').value = '';
+    document.getElementById('goalStartMonth').value = '';
+    document.getElementById('goalStartDay').value = '';
+    document.getElementById('goalEndYear').value = '';
+    document.getElementById('goalEndMonth').value = '';
+    document.getElementById('goalEndDay').value = '';
+    document.getElementById('goalReminder').value = '';
+    document.getElementById('goalAlarm').checked = false;
+    document.getElementById('newSubtask').value = '';
+}
+
+document.getElementById('goalFilter').addEventListener('change', renderGoals);
+document.getElementById('goalSort').addEventListener('change', renderGoals);
 
 // اعلان‌ها
 async function checkReminders() {
@@ -753,76 +978,16 @@ async function checkReminders() {
     const todayISO = `${now.getFullYear()}-${padZero(now.getMonth()+1)}-${padZero(now.getDate())}`;
     const hhmm = `${padZero(now.getHours())}:${padZero(now.getMinutes())}`;
     let changed = false;
-    tasks.forEach(t => {
-        if (t.status === 'pending' && t.date === todayISO && t.alarm && t.time && t.time <= hhmm && !t.reminded) {
-            try { new Notification('یادآور فاسان', { body: t.title, tag: 'fasan-'+t.id }); t.reminded = true; changed = true; } catch(e){}
+    goals.forEach(g => {
+        if (g.status === 'active' && g.endDate === todayISO && g.alarm && g.reminder && g.reminder <= hhmm && !g.reminded) {
+            try { new Notification('یادآور هدف فاسان', { body: g.title, tag: 'fasan-goal-'+g.id }); g.reminded = true; changed = true; } catch(e){}
         }
     });
-    if (changed) { localStorage.setItem('fasan_tasks', JSON.stringify(tasks)); }
+    if (changed) { localStorage.setItem('fasan_goals_v6', JSON.stringify(goals)); }
 }
 setInterval(checkReminders, 60000);
 
-// --- اهداف مالی ---
-document.getElementById('saveGoalBtn').onclick=()=>{
-    let title=document.getElementById('goalTitle').value.trim();
-    let target=getRawAmount('goalTarget');
-    let saved=getRawAmount('goalSaved');
-    if(!title||!target) return;
-    goals.push({id:crypto.randomUUID(),title,target,saved});
-    localStorage.setItem('fasan_goals',JSON.stringify(goals));
-    renderGoals();
-    document.getElementById('goalTitle').value='';
-    document.getElementById('goalTarget').value='';
-    document.getElementById('goalSaved').value='';
-};
-function renderGoals(){
-    document.getElementById('goalsList').innerHTML=goals.map(g=>{
-        let pct=Math.min(100,(g.saved/g.target)*100);
-        return `<div class="card">
-            <h4 style="margin:0">${esc(g.title)}</h4>
-            <div style="font-size:0.8rem;color:var(--muted);margin-top:5px">${fmt(g.saved)} از ${fmt(g.target)}</div>
-            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
-            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
-                <button class="btn mini-gold" onclick="addToGoal('${g.id}')">＋ واریز به هدف</button>
-                <button class="btn" onclick="editGoal('${g.id}')">✎</button>
-                <button class="btn danger" onclick="deleteGoal('${g.id}')">×</button>
-            </div>
-        </div>`;
-    }).join('') || '<div class="empty">هدفی تعیین نشده.</div>';
-}
-window.addToGoal = function(id) {
-    let g = goals.find(x=>x.id===id); if(!g) return;
-    let amount = Number(prompt('مبلغ واریزی به هدف (تومان):'));
-    if(!amount || amount <= 0) return;
-    let growthCat = state.categories.find(c => c.id === 'growth');
-    if (!growthCat || growthCat.balance < amount) {
-        alert('موجودی جیب رشد و سرمایه‌گذاری کافی نیست.');
-        return;
-    }
-    growthCat.balance -= amount;
-    growthCat.limit -= amount;
-    g.saved += amount;
-    persist();
-    localStorage.setItem('fasan_goals', JSON.stringify(goals));
-    render();
-};
-window.editGoal = function(id) {
-    let g = goals.find(x=>x.id===id); if(!g) return;
-    let title = prompt('عنوان جدید:', g.title); if(title===null) return;
-    let target = prompt('مبلغ کل:', g.target); if(target===null) return;
-    let saved = prompt('پس‌انداز فعلی:', g.saved); if(saved===null) return;
-    Object.assign(g, {title, target:Number(target), saved:Number(saved)});
-    localStorage.setItem('fasan_goals', JSON.stringify(goals));
-    renderGoals();
-};
-window.deleteGoal = function(id) {
-    if(confirm('حذف شود؟')) {
-        goals = goals.filter(x=>x.id!==id);
-        localStorage.setItem('fasan_goals', JSON.stringify(goals));
-        renderGoals();
-    }
-};
-
+// === تنظیمات ===
 function renderSettings(){document.getElementById('categoryRows').innerHTML=state.categories.map(c=>`<div class="category-row" data-id="${c.id}"><input class="cat-name" value="${esc(c.name)}"><input class="cat-percent" type="number" value="${c.percent}"><span>%</span><button class="mini" onclick="removeCategory('${c.id}')">×</button></div>`).join('')}
 document.getElementById('saveSettings').onclick=()=>{
     let rows=[...document.querySelectorAll('.category-row')],sum=0;let changes=[];
@@ -876,18 +1041,19 @@ window.handleBgUpload=event=>{const file=event.target.files[0];if(file){const re
 window.removeBg=()=>{document.body.style.setProperty('--bg-image','none');localStorage.removeItem('fasan_bg')};
 
 window.downloadBackup=()=>{
-    let data={state,loans,goals,tasks,customTags,contacts,reasons,archive,theme:document.body.className};
+    let data={state,loans,goals,customTags,contacts,reasons,archive,theme:document.body.className,goalCategories};
     let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});let url=URL.createObjectURL(blob);
     let a=document.createElement('a');a.href=url;a.download=`fasan-backup-${getTodayJalali().year}-${padZero(getTodayJalali().month)}-${padZero(getTodayJalali().day)}.json`;a.click();
 };
 window.restoreBackup=event=>{
-    const file=event.target.files[0];if(file){const reader=new FileReader();reader.onload=e=>{try{let data=JSON.parse(e.target.result);if(data.state)localStorage.setItem(KEY,JSON.stringify(data.state));if(data.loans)localStorage.setItem('fasan_loans',JSON.stringify(data.loans));if(data.goals)localStorage.setItem('fasan_goals',JSON.stringify(data.goals));if(data.tasks)localStorage.setItem('fasan_tasks',JSON.stringify(data.tasks));if(data.customTags)localStorage.setItem('fasan_tags',JSON.stringify(data.customTags));if(data.contacts)localStorage.setItem('fasan_contacts',JSON.stringify(data.contacts));if(data.reasons)localStorage.setItem('fasan_reasons',JSON.stringify(data.reasons));if(data.archive)localStorage.setItem('fasan_archive',JSON.stringify(data.archive));alert('بکاپ بازیابی شد! صفحه رفرش می‌شود.');location.reload()}catch(err){alert('فایل نامعتبر است.')}};reader.readAsText(file)}
+    const file=event.target.files[0];if(file){const reader=new FileReader();reader.onload=e=>{try{let data=JSON.parse(e.target.result);if(data.state)localStorage.setItem(KEY,JSON.stringify(data.state));if(data.loans)localStorage.setItem('fasan_loans',JSON.stringify(data.loans));if(data.goals)localStorage.setItem('fasan_goals_v6',JSON.stringify(data.goals));if(data.customTags)localStorage.setItem('fasan_tags',JSON.stringify(data.customTags));if(data.contacts)localStorage.setItem('fasan_contacts',JSON.stringify(data.contacts));if(data.reasons)localStorage.setItem('fasan_reasons',JSON.stringify(data.reasons));if(data.archive)localStorage.setItem('fasan_archive',JSON.stringify(data.archive));if(data.goalCategories)localStorage.setItem('fasan_goal_categories',JSON.stringify(data.goalCategories));alert('بکاپ بازیابی شد! صفحه رفرش می‌شود.');location.reload()}catch(err){alert('فایل نامعتبر است.')}};reader.readAsText(file)}
 };
 
 setTheme(localStorage.getItem('fasan_theme')||'dark');
 let savedBg=localStorage.getItem('fasan_bg'); if(savedBg)document.body.style.setProperty('--bg-image',`url(${savedBg})`);
 
 renderTxCategories();
+renderGoalCategories();
 checkOnboarding();
 render();
 
