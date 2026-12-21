@@ -243,6 +243,7 @@ input[type="checkbox"] {
 .shamsi-day .day-num { font-size: 0.85rem; font-weight: 700; display: block; }
 .shamsi-day .day-name { font-size: 0.5rem; color: var(--muted); display: block; margin-top: 2px; }
 .shamsi-day.today .day-name { color: #333; }
+  .modal-back.show { display: grid !important; }
 </style>
 </head>
 <body class="dark">
@@ -1193,11 +1194,10 @@ window.showArchiveDetails = function(id) {
             </div>
         `).join('');
     }
-    document.getElementById('archiveModal').classList.add('show');
-};
+    document.getElementById('archiveModal').style.display = 'grid';
 
 window.closeArchiveModal = function() {
-    document.getElementById('archiveModal').classList.remove('show');
+    document.getElementById('archiveModal').style.display = 'none';
 };
 const FONT_KEY='fasan_font_scale_v1';
 function applyFontSize(v){
