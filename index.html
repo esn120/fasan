@@ -1170,7 +1170,35 @@ function renderArchive() {
         </div>
     `).join('');
 }
+window.showArchiveDetails = function(id) {
+    let a = archive.find(x=>x.id===id);
+    if(!a) return;
+    document.getElementById('archiveModalTitle').textContent = '📅 ' + a.monthName;
+    document.getElementById('archiveModalSummary').innerHTML = `
+        <span style="color:#4caf50">درآمد: ${fmt(a.income)} تومان</span> | 
+        <span style="color:#f44336">هزینه: ${fmt(a.expense)} تومان</span> | 
+        <span>موجودی: ${fmt(a.income - a.expense)} تومان</span>
+    `;
+    let list = a.transactions || [];
+    if(list.length === 0) {
+        document.getElementById('archiveModalList').innerHTML = '<div class="empty">تراکنشی ثبت نشده بود.</div>';
+    } else {
+        document.getElementById('archiveModalList').innerHTML = list.map(t=>`
+            <div class="tx">
+                <div>
+                    <div class="tx-title">${esc(t.note||t.tag||'تراکنش')}</div>
+                    <div class="tx-meta">${esc(t.tag||'بدون برچسب')} · ${t.dateStr} (${getWeekdayName(t.date)})</div>
+                </div>
+                <div class="tx-amount ${t.type}">${t.type==='income'?'+':'−'} ${fmt(t.amount)}</div>
+            </div>
+        `).join('');
+    }
+    document.getElementById('archiveModal').classList.add('show');
+};
 
+window.closeArchiveModal = function() {
+    document.getElementById('archiveModal').classList.remove('show');
+};
 const FONT_KEY='fasan_font_scale_v1';
 function applyFontSize(v){
  const n=Math.max(85,Math.min(125,Number(v)||100));
@@ -1214,5 +1242,15 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
+  <div class="modal-back" id="archiveModal">
+    <div class="modal" style="max-width:600px">
+        <h3 id="archiveModalTitle" style="color:var(--gold)">آرشیو ماه</h3>
+        <div style="margin-bottom:15px; font-size:0.85rem; color:var(--muted)" id="archiveModalSummary"></div>
+        <div id="archiveModalList" class="transaction-list" style="max-height:400px; overflow-y:auto"></div>
+        <div class="modal-actions">
+            <button class="btn primary" onclick="closeArchiveModal()">بستن</button>
+        </div>
+    </div>
+  </div>
 </body>
 </html>
