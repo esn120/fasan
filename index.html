@@ -732,14 +732,37 @@ document.getElementById('saveTx').onclick=()=>{
             remaining-=part;
         })
     }else{
-        let cat = state.categories.find(c=>c.id===catId);
-        if(cat) { 
-            cat.balance -= amount; 
-            cat.limit -= amount;
-            tx.categoryName = cat.name;
-            tx.categoryId = cat.id;
+    let cat = state.categories.find(c=>c.id===catId);
+    if(!cat) { alert('جیب انتخابی معتبر نیست'); return; }
+    
+    if(cat.balance < amount) {
+        let others = state.categories.filter(c => c.id !== catId && c.balance > 0);
+        let otherNames = others.map(c => c.name).join('، ') || 'هیچ جیب دیگه‌ای موجودی نداره';
+        let msg = 'موجودی جیب «' + cat.name + '» کافی نیست!\nموجودی فعلی: ' + fmt(cat.balance) + ' تومان\n\nجیب‌های دیگه: ' + otherNames + '\n\nآیا می‌خواهید از جیب‌های دیگه کم بشه؟';
+        
+        if(!confirm(msg)) return;
+        
+        let remaining = amount;
+        for(let c of others) {
+            if(remaining <= 0) break;
+            let take = Math.min(c.balance, remaining);
+            c.balance -= take;
+            c.limit -= take;
+            remaining -= take;
         }
+        if(remaining > 0) {
+            cat.balance -= remaining;
+            cat.limit -= remaining;
+        }
+        tx.categoryName = cat.name + ' (ترکیبی)';
+        tx.categoryId = cat.id;
+    } else {
+        cat.balance -= amount;
+        cat.limit -= amount;
+        tx.categoryName = cat.name;
+        tx.categoryId = cat.id;
     }
+  }
     state.transactions.push(tx);persist();clearTxForm();render();switchTab('home');
 };
 function clearTxForm(){document.getElementById('amount').value='';document.getElementById('note').value='';document.getElementById('dateYear').value='';document.getElementById('dateMonth').value='';document.getElementById('dateDay').value='';document.getElementById('type').value='income';document.getElementById('txCategoryField').style.display='none';}
@@ -1130,7 +1153,7 @@ window.closeMonth = function() {
         income: totalIncome,
         expense: totalExpense,
         date: new Date().toISOString(),
-        walletSnapshots: JSON.parse(JSON.stringify(state.categories))
+        walletSnapshots: JSON.parse(JSON.stringify(state.categories)),transactions: JSON.parse(JSON.stringify(state.transactions)),
     });
     localStorage.setItem('fasan_archive', JSON.stringify(archive));
     state.transactions = []; 
@@ -1141,8 +1164,9 @@ window.closeMonth = function() {
 function renderArchive() {
     if(archive.length === 0) { document.getElementById('archiveList').innerHTML = '<div class="empty">آرشیوی وجود ندارد.</div>'; return; }
     document.getElementById('archiveList').innerHTML = archive.map(a => `
-        <div class="tx" style="border:1px solid var(--line); border-radius:10px; padding:10px; margin-bottom:5px;">
+        <div class="tx" style="border:1px solid var(--line); border-radius:10px; padding:10px; margin-bottom:5px; cursor:pointer" onclick="showArchiveDetails('${a.id}')">
             <div><div class="tx-title">📅 ${a.monthName}</div><div class="tx-meta">درآمد: ${fmt(a.income)} | هزینه: ${fmt(a.expense)}</div></div>
+            <div style="color:var(--gold); font-size:0.8rem">جزئیات ←</div>
         </div>
     `).join('');
 }
