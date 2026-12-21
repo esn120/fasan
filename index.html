@@ -1242,12 +1242,12 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
-  <div class="modal-back" id="archiveModal">
-    <div class="modal" style="max-width:600px">
+  <div class="modal-back" id="archiveModal" style="position:fixed;inset:0;background:rgba(0,0,0,0.85);display:none;place-items:center;padding:18px;z-index:5;backdrop-filter:blur(5px)">
+    <div class="modal" style="width:min(600px,100%);background:var(--panel);border-radius:18px;padding:20px;border:1px solid var(--gold);box-shadow:0 0 30px rgba(212,175,55,0.2)">
         <h3 id="archiveModalTitle" style="color:var(--gold)">آرشیو ماه</h3>
         <div style="margin-bottom:15px; font-size:0.85rem; color:var(--muted)" id="archiveModalSummary"></div>
         <div id="archiveModalList" class="transaction-list" style="max-height:400px; overflow-y:auto"></div>
-        <div class="modal-actions">
+        <div class="modal-actions" style="display:flex;justify-content:flex-end;gap:8px;margin-top:15px">
             <button class="btn primary" onclick="closeArchiveModal()">بستن</button>
         </div>
     </div>
