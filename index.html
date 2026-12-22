@@ -713,7 +713,11 @@ document.getElementById('saveTx').onclick=()=>{
     let type=document.getElementById('type').value,amount=getRawAmount('amount'),note=document.getElementById('note').value.trim();
     let tag=document.getElementById('tagSelect').value;
     let catId=document.getElementById('txCategory').value;
-    let jy=Number(document.getElementById('dateYear').value)||getTodayJalali().year;
+ if(type==='expense' && !catId) {
+    let firstCat = state.categories[0];
+    if(firstCat) catId = firstCat.id;
+  }
+  let jy=Number(document.getElementById('dateYear').value)||getTodayJalali().year;
     let jm=Number(document.getElementById('dateMonth').value)||getTodayJalali().month;
     let jd=Number(document.getElementById('dateDay').value)||getTodayJalali().day;
     let date = jalaliToISO(jy, jm, jd);
