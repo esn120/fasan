@@ -991,7 +991,7 @@ window.toggleGoalDone = function(id) {
     renderGoals(); renderGoalDashboard();
 };
 
-// 🆕 مودال واریز به هدف
+// مودال واریز به هدف
 window.openGoalDeposit = function(id) {
     let g = goals.find(x=>x.id===id); if(!g) return;
     pendingGoalId = id;
@@ -1029,7 +1029,7 @@ document.getElementById('confirmGoalDeposit').onclick = () => {
     render(); renderGoals(); renderGoalDashboard();
 };
 
-// 🆕 مودال ویرایش هدف
+// مودال ویرایش هدف
 window.openGoalEdit = function(id) {
     let g = goals.find(x=>x.id===id); if(!g) return;
     pendingEditGoalId = id;
@@ -1122,7 +1122,6 @@ window.toggleFinancialFields = function() {
     document.querySelectorAll('.financial-field').forEach(el=>el.style.display = type==='financial'?'block':'none');
 };
 
-// === نوار تقویم شمسی ===
 function renderShamsiCalendar() {
     const today = getTodayJalali();
     const dayNames = ['ش','ی','د','س','چ','پ','ج'];
@@ -1207,7 +1206,6 @@ function clearGoalForm() {
 document.getElementById('goalFilter').addEventListener('change', renderGoals);
 document.getElementById('goalSort').addEventListener('change', renderGoals);
 
-// اعلان‌ها
 function requestNotificationPermission() {
     if ('Notification' in window && Notification.permission === 'default') {
         Notification.requestPermission().catch(()=>{});
@@ -1379,7 +1377,7 @@ if ('serviceWorker' in navigator) {
   </div>
 </div>
 
-<!-- 🆕 مودال واریز به هدف -->
+<!-- مودال واریز به هدف -->
 <div class="modal-back" id="goalDepositModal">
   <div class="modal">
     <h3 id="goalDepositTitle">💰 واریز به هدف</h3>
@@ -1398,7 +1396,7 @@ if ('serviceWorker' in navigator) {
   </div>
 </div>
 
-<!-- 🆕 مودال ویرایش هدف -->
+<!-- مودال ویرایش هدف -->
 <div class="modal-back" id="goalEditModal">
   <div class="modal">
     <h3>✎ ویرایش هدف</h3>
