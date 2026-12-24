@@ -74,11 +74,14 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 .wallet-info .amount { font-size: 1rem; font-weight: 900; direction: ltr; }
 .wallet.warning { border-color: var(--danger); box-shadow: 0 0 15px rgba(229,57,53,0.2); }
 .wallet.warning .amount { color: var(--danger); }
+.wallet.debt { border-color: var(--danger); background: rgba(229,57,53,0.05); }
+.wallet.debt .amount { color: var(--danger); }
+.wallet.debt .debt-badge { display: inline-block; background: var(--danger); color: #fff; font-size: 0.55rem; padding: 1px 6px; border-radius: 8px; margin-right: 5px; font-weight: bold; }
 .cylinder-tube { width: 32px; height: 60px; background: var(--bg); border: 2px solid var(--line); border-radius: 16px; position: relative; overflow: hidden; display: flex; align-items: flex-end; box-shadow: inset 0 0 10px rgba(0,0,0,0.5); }
 .cylinder-fluid { width: 100%; background: linear-gradient(180deg, #f9d976 0%, var(--gold) 100%); transition: height 0.8s cubic-bezier(0.4, 0, 0.2, 1); position: relative; }
 .cylinder-fluid::before { content: ''; position: absolute; top: -4px; left: 0; width: 100%; height: 8px; background: #fff; opacity: 0.3; border-radius: 50%; animation: wave 2s infinite linear; }
 @keyframes wave { 0% { transform: translateX(-50%) scaleY(0.5); } 50% { transform: translateX(50%) scaleY(1); } 100% { transform: translateX(-50%) scaleY(0.5); } }
-.wallet.warning .cylinder-fluid { background: linear-gradient(180deg, #ff8a80 0%, var(--danger) 100%); }
+.wallet.warning .cylinder-fluid, .wallet.debt .cylinder-fluid { background: linear-gradient(180deg, #ff8a80 0%, var(--danger) 100%); }
 
 /* برچسب‌ها و منوهای کشویی */
 .stat-label{font-size:.75rem;color:var(--muted)}
@@ -149,164 +152,46 @@ html{font-size:calc(16px * var(--font-scale,1))}
 .goal-actions { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
 .goal-category-badge { display: inline-block; padding: 3px 10px; border-radius: 15px; font-size: 0.6rem; font-weight: bold; margin-bottom: 5px; }
 
-/* نوار ابزار فیلتر/سورت (رفع مشکل سفید بودن) */
-.task-toolbar {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 12px;
-    flex-wrap: wrap;
-}
-.task-toolbar select {
-    flex: 1;
-    min-width: 140px;
-    background: var(--bg);
-    color: var(--ink);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 10px 14px;
-    font-family: inherit;
-    font-size: 0.8rem;
-    outline: none;
-    cursor: pointer;
-    transition: 0.2s;
-}
-.task-toolbar select:focus {
-    border-color: var(--gold);
-    box-shadow: 0 0 10px rgba(212,175,55,0.2);
-}
+/* نوار ابزار فیلتر/سورت */
+.task-toolbar { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.task-toolbar select { flex: 1; min-width: 140px; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-family: inherit; font-size: 0.8rem; outline: none; cursor: pointer; transition: 0.2s; }
+.task-toolbar select:focus { border-color: var(--gold); box-shadow: 0 0 10px rgba(212,175,55,0.2); }
 
 /* دسته‌بندی اهداف */
-.tags-container {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 10px;
-}
-.goal-cat-btn {
-    padding: 8px 14px;
-    border-radius: 20px;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    color: var(--muted);
-    font-size: 0.75rem;
-    cursor: pointer;
-    transition: 0.2s;
-    font-family: inherit;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-}
+.tags-container { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.goal-cat-btn { padding: 8px 14px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line); color: var(--muted); font-size: 0.75rem; cursor: pointer; transition: 0.2s; font-family: inherit; display: inline-flex; align-items: center; gap: 6px; }
 .goal-cat-btn:hover { border-color: var(--gold); color: var(--ink); }
-.goal-cat-btn.selected {
-    background: linear-gradient(135deg, var(--gold), #b8860b);
-    color: #111;
-    border-color: var(--gold);
-    font-weight: bold;
-    box-shadow: 0 0 10px rgba(212,175,55,0.3);
-}
-
-/* دکمه + دسته جدید */
-.add-tag-btn {
-    background: transparent;
-    color: var(--gold);
-    border: 1px dashed var(--gold);
-    padding: 8px 14px;
-    border-radius: 20px;
-    font-size: 0.75rem;
-    cursor: pointer;
-    font-family: inherit;
-    transition: 0.2s;
-}
-.add-tag-btn:hover {
-    background: rgba(212,175,55,0.1);
-}
+.goal-cat-btn.selected { background: linear-gradient(135deg, var(--gold), #b8860b); color: #111; border-color: var(--gold); font-weight: bold; box-shadow: 0 0 10px rgba(212,175,55,0.3); }
+.add-tag-btn { background: transparent; color: var(--gold); border: 1px dashed var(--gold); padding: 8px 14px; border-radius: 20px; font-size: 0.75rem; cursor: pointer; font-family: inherit; transition: 0.2s; }
+.add-tag-btn:hover { background: rgba(212,175,55,0.1); }
 
 /* دکمه‌های عملیات هدف */
-.goal-actions .btn {
-    padding: 6px 10px;
-    font-size: 0.7rem;
-    border-radius: 8px;
-    background: var(--bg);
-    color: var(--muted);
-    border: 1px solid var(--line);
-    transition: 0.2s;
-    font-family: inherit;
-}
+.goal-actions .btn { padding: 6px 10px; font-size: 0.7rem; border-radius: 8px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); transition: 0.2s; font-family: inherit; }
 .goal-actions .btn:hover { border-color: var(--gold); color: var(--gold); }
-.goal-actions .btn.mini-gold {
-    background: linear-gradient(135deg, var(--gold), #b8860b);
-    color: #111;
-    border: none;
-}
+.goal-actions .btn.mini-gold { background: linear-gradient(135deg, var(--gold), #b8860b); color: #111; border: none; }
 .goal-actions .btn.mini-gold:hover { color: #000; box-shadow: 0 0 12px rgba(212,175,55,0.5); }
-.goal-actions .btn.danger {
-    background: transparent;
-    color: var(--danger);
-    border: 1px solid rgba(229,57,53,0.4);
-}
+.goal-actions .btn.danger { background: transparent; color: var(--danger); border: 1px solid rgba(229,57,53,0.4); }
 .goal-actions .btn.danger:hover { background: rgba(229,57,53,0.15); color: #ff8a80; }
 
-/* چک‌باکس‌های تیره */
-input[type="checkbox"] {
-    accent-color: var(--gold);
-    width: 16px;
-    height: 16px;
-    cursor: pointer;
-}
+input[type="checkbox"] { accent-color: var(--gold); width: 16px; height: 16px; cursor: pointer; }
 
-/* فیلدهای تاریخ جمع‌وجور (سری جدید) */
-.date-group {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr auto;
-    gap: 6px;
-    align-items: center;
-}
-.date-group input {
-    width: 100%;
-    text-align: center;
-    padding: 10px 6px;
-}
-.date-group .btn {
-    padding: 8px 10px;
-    font-size: 0.7rem;
-}
+/* فیلدهای تاریخ جمع‌وجور */
+.date-group { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 6px; align-items: center; }
+.date-group input { width: 100%; text-align: center; padding: 10px 6px; }
+.date-group .btn { padding: 8px 10px; font-size: 0.7rem; }
 
-/* روزنگار شمسی (گرید جمع‌وجور) */
-.shamsi-calendar {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 4px;
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 8px;
-    margin-bottom: 10px;
-}
-.shamsi-day {
-    text-align: center;
-    padding: 6px 2px;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: 0.2s;
-    border: 1px solid transparent;
-}
+/* روزنگار شمسی */
+.shamsi-calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 8px; margin-bottom: 10px; }
+.shamsi-day { text-align: center; padding: 6px 2px; border-radius: 8px; cursor: pointer; transition: 0.2s; border: 1px solid transparent; }
 .shamsi-day:hover { background: var(--panel); border-color: var(--line); }
-.shamsi-day.today {
-    background: linear-gradient(135deg, var(--gold), #b8860b);
-    color: #111;
-    font-weight: 900;
-    border-color: var(--gold);
-    box-shadow: 0 0 8px rgba(212,175,55,0.4);
-}
+.shamsi-day.today { background: linear-gradient(135deg, var(--gold), #b8860b); color: #111; font-weight: 900; border-color: var(--gold); box-shadow: 0 0 8px rgba(212,175,55,0.4); }
 .shamsi-day .day-num { font-size: 0.75rem; font-weight: 700; display: block; }
 .shamsi-day .day-name { font-size: 0.45rem; color: var(--muted); display: block; margin-top: 1px; }
 .shamsi-day.today .day-name { color: #333; }
 
 .modal-back.show { display: grid !important; }
 
-@media(max-width:850px){
-  .grid,.settings-layout,.planner-grid,.content{grid-template-columns:1fr}
-}
+@media(max-width:850px){ .grid,.settings-layout,.planner-grid,.content{grid-template-columns:1fr} }
 @media(max-width:520px){
   .app{padding:13px}
   .hero{flex-direction:column;align-items:flex-start;gap:15px}
@@ -314,19 +199,15 @@ input[type="checkbox"] {
   .card{padding:14px}
   .brand h1{font-size:1.2rem}
   .actions .btn{padding:8px 12px;font-size:.75rem}
-  /* فرم‌های تک‌ستونه در موبایل */
   .form-grid{grid-template-columns:1fr}
   .task-form{grid-template-columns:1fr}
   .field{grid-column:1/-1}
-  /* روزنگار ۷تایی کوچیک‌تر */
   .shamsi-calendar{grid-template-columns:repeat(7, 1fr); gap:2px; padding:6px;}
   .shamsi-day{padding:4px 1px;}
   .shamsi-day .day-num{font-size:0.65rem;}
   .shamsi-day .day-name{font-size:0.4rem;}
-  /* فیلد تاریخ در موبایل */
   .date-group { grid-template-columns: 1fr 1fr 1fr; }
   .date-group .btn { grid-column: 1 / -1; }
-  /* دکمه ساخت هدف تمام‌عرض */
   #saveGoalBtn { width: 100%; padding: 14px; }
 }
 </style>
@@ -641,7 +522,7 @@ input[type="checkbox"] {
   </div>
 </section>
 
-<footer>FASAN LUXURY EDITION · v6.4</footer>
+<footer>FASAN LUXURY EDITION · v6.5</footer>
 </div>
 
 <nav class="bottom-nav">
@@ -764,19 +645,25 @@ function render(){
     document.getElementById('wallets').innerHTML=state.categories.map(c=>{
         let emoji = walletEmojis[c.id] || '💎';
         let percent = 0;
-        if (c.limit > 0) { percent = Math.round((c.balance / c.limit) * 100); if(percent > 100) percent = 100; }
-        else if (c.balance > 0) percent = 100;
-        if (c.balance <= 0) percent = 0;
+        const isDebt = c.balance < 0;
+        if (isDebt) {
+            percent = 0;
+        } else if (c.limit > 0) {
+            percent = Math.round((c.balance / c.limit) * 100);
+            if(percent > 100) percent = 100;
+        } else if (c.balance > 0) {
+            percent = 100;
+        }
+        if (c.balance <= 0 && !isDebt) percent = 0;
 
-        let isWarning = percent <= 20 && c.balance > 0;
-        if(c.balance <= 0) isWarning = true;
+        let isWarning = !isDebt && (percent <= 20 && c.balance > 0 || c.balance === 0);
+        let warningIcon = isDebt ? '' : (isWarning ? '⚠️' : '');
+        let extraClass = isDebt ? 'debt' : (isWarning ? 'warning' : '');
+        let debtBadge = isDebt ? '<span class="debt-badge">بدهکار</span>' : '';
 
-        let warningIcon = isWarning ? '⚠️' : '';
-        let warningClass = isWarning ? 'warning' : '';
-
-        return `<div class="card wallet ${warningClass}">
+        return `<div class="card wallet ${extraClass}">
             <div class="wallet-info">
-                <h4>${emoji} ${esc(c.name)} ${warningIcon} <span style="font-size:0.65rem; color:var(--muted); margin-right:5px">${percent}%</span></h4>
+                <h4>${emoji} ${esc(c.name)} ${warningIcon} ${debtBadge} <span style="font-size:0.65rem; color:var(--muted); margin-right:5px">${isDebt ? '' : percent+'%'}</span></h4>
                 <div class="amount">${money(c.balance)}</div>
             </div>
             <div class="cylinder-tube">
@@ -852,42 +739,13 @@ document.getElementById('saveTx').onclick = () => {
         tx.categoryName = cat.name;
         tx.allocations = {};
         
-        if (cat.balance >= amount) {
-            cat.balance -= amount;
-            cat.limit -= amount;
-            tx.allocations[catId] = amount;
-        } else {
-            const others = state.categories.filter(c => c.id !== catId && c.balance > 0);
-            const otherNames = others.map(c => c.name).join('، ') || 'هیچ جیب دیگه‌ای موجودی نداره';
-            const msg = `موجودی جیب «${cat.name}» کافی نیست!\nموجودی فعلی: ${fmt(cat.balance)} تومان\n\nجیب‌های دیگه: ${otherNames}\n\nآیا می‌خوای از جیب‌های دیگه کم بشه؟`;
+        if (cat.balance < amount) {
+            const msg = `موجودی جیب «${cat.name}» کافی نیست!\nموجودی فعلی: ${fmt(cat.balance)} تومان\nمبلغ هزینه: ${fmt(amount)} تومان\n\nآیا می‌خوای جیب بدهکار بشه؟`;
             if (!confirm(msg)) return;
-            
-            let remaining = amount;
-            const takeFromMain = Math.min(cat.balance, remaining);
-            if (takeFromMain > 0) {
-                cat.balance -= takeFromMain;
-                cat.limit -= takeFromMain;
-                tx.allocations[catId] = takeFromMain;
-                remaining -= takeFromMain;
-            }
-            for (const c of others) {
-                if (remaining <= 0) break;
-                const take = Math.min(c.balance, remaining);
-                c.balance -= take;
-                c.limit -= take;
-                tx.allocations[c.id] = (tx.allocations[c.id] || 0) + take;
-                remaining -= take;
-            }
-            if (remaining > 0) {
-                alert(`موجودی کل کافی نیست! کمبود: ${fmt(remaining)} تومان`);
-                for (const [id, val] of Object.entries(tx.allocations)) {
-                    const c = state.categories.find(x => x.id === id);
-                    if (c) { c.balance += val; c.limit += val; }
-                }
-                return;
-            }
-            tx.categoryName = cat.name + ' (ترکیبی)';
         }
+        
+        cat.balance -= amount;
+        tx.allocations[catId] = amount;
     }
     
     state.transactions.push(tx);
@@ -921,13 +779,12 @@ window.deleteTx = function(id) {
                     c.limit -= val;
                 } else {
                     c.balance += val;
-                    c.limit += val;
                 }
             }
         }
     } else if (t.type === 'expense' && t.categoryId) {
         const c = state.categories.find(x => x.id === t.categoryId);
-        if (c) { c.balance += t.amount; c.limit += t.amount; }
+        if (c) { c.balance += t.amount; }
     }
 
     state.transactions = state.transactions.filter(x => x.id !== id);
@@ -995,10 +852,6 @@ document.getElementById('saveLoan').onclick=()=>{
     if(!contacts.includes(person)) { contacts.push(person); localStorage.setItem('fasan_contacts', JSON.stringify(contacts)); renderContacts(); }
     if(reason && !reasons.includes(reason)) { reasons.push(reason); localStorage.setItem('fasan_reasons', JSON.stringify(reasons)); renderReasons(); }
 
-    if(type === 'given' && state.categories[0].balance < amount) {
-        if(!confirm('موجودی جیب اصلی کافی نیست. با این حال ثبت شود؟')) return;
-    }
-
     loans.push({id:makeUUID(),type,amount,person,reason,date,dateStr,time,status:'active',createdAt:Date.now()});
     
     if(type === 'given') {
@@ -1020,8 +873,7 @@ window.settleLoan=id=>{
         persist();
     } else {
         if(state.categories[0].balance < l.amount) {
-            alert('موجودی جیب اصلی برای تسویه کافی نیست.');
-            return;
+            if(!confirm('موجودی جیب اصلی کافی نیست. با این حال تسویه شود؟')) return;
         }
         state.categories[0].balance -= l.amount;
         state.categories[0].limit -= l.amount;
@@ -1135,7 +987,6 @@ window.addToGoal = function(id) {
     let cat = state.categories.find(c=>c.id===walletId);
     if(!cat || cat.balance < amount) { alert('موجودی جیب کافی نیست یا جیب معتبر نیست.'); return; }
     cat.balance -= amount;
-    cat.limit -= amount;
     g.saved += amount;
     persist();
     localStorage.setItem('fasan_goals_v6', JSON.stringify(goals));
@@ -1213,7 +1064,7 @@ window.toggleFinancialFields = function() {
     document.querySelectorAll('.financial-field').forEach(el=>el.style.display = type==='financial'?'block':'none');
 };
 
-// === نوار تقویم شمسی (گرید ۷ تایی جمع‌وجور) ===
+// === نوار تقویم شمسی ===
 function renderShamsiCalendar() {
     const today = getTodayJalali();
     const dayNames = ['ش','ی','د','س','چ','پ','ج'];
@@ -1257,7 +1108,6 @@ document.getElementById('saveGoalBtn').onclick = () => {
         let cat = state.categories.find(c=>c.id===walletId);
         if(!cat || cat.balance < saved) { alert('موجودی جیب انتخابی برای واریز اولیه کافی نیست.'); return; }
         cat.balance -= saved;
-        cat.limit -= saved;
         persist();
     }
 
