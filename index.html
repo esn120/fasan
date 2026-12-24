@@ -6,7 +6,14 @@
 <meta name="theme-color" content="#0a1713">
 <title>فاسان | مدیریت هوشمند آسان</title>
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="fasan-logo-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="fasan-apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="فاسان">
+<meta name="theme-color" content="#0a1713" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f7f5" media="(prefers-color-scheme: light)">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -131,7 +138,7 @@ footer{text-align:center;color:var(--muted);font-size:.7rem;padding:30px 0}
 .theme-btn.active{border-color:var(--gold)}
 html{font-size:calc(16px * var(--font-scale,1))}
 
-/* === استایل‌های تب برنامه‌ریز (بازطراحی شده) === */
+/* === استایل‌های تب برنامه‌ریز === */
 .goal-dashboard { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
 .goal-stat-box { flex: 1; min-width: 90px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center; }
 .goal-stat-box b { display: block; font-size: 1.2rem; color: var(--gold); }
@@ -152,12 +159,10 @@ html{font-size:calc(16px * var(--font-scale,1))}
 .goal-actions { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
 .goal-category-badge { display: inline-block; padding: 3px 10px; border-radius: 15px; font-size: 0.6rem; font-weight: bold; margin-bottom: 5px; }
 
-/* نوار ابزار فیلتر/سورت */
 .task-toolbar { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
 .task-toolbar select { flex: 1; min-width: 140px; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-family: inherit; font-size: 0.8rem; outline: none; cursor: pointer; transition: 0.2s; }
 .task-toolbar select:focus { border-color: var(--gold); box-shadow: 0 0 10px rgba(212,175,55,0.2); }
 
-/* دسته‌بندی اهداف */
 .tags-container { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
 .goal-cat-btn { padding: 8px 14px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line); color: var(--muted); font-size: 0.75rem; cursor: pointer; transition: 0.2s; font-family: inherit; display: inline-flex; align-items: center; gap: 6px; }
 .goal-cat-btn:hover { border-color: var(--gold); color: var(--ink); }
@@ -165,7 +170,6 @@ html{font-size:calc(16px * var(--font-scale,1))}
 .add-tag-btn { background: transparent; color: var(--gold); border: 1px dashed var(--gold); padding: 8px 14px; border-radius: 20px; font-size: 0.75rem; cursor: pointer; font-family: inherit; transition: 0.2s; }
 .add-tag-btn:hover { background: rgba(212,175,55,0.1); }
 
-/* دکمه‌های عملیات هدف */
 .goal-actions .btn { padding: 6px 10px; font-size: 0.7rem; border-radius: 8px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); transition: 0.2s; font-family: inherit; }
 .goal-actions .btn:hover { border-color: var(--gold); color: var(--gold); }
 .goal-actions .btn.mini-gold { background: linear-gradient(135deg, var(--gold), #b8860b); color: #111; border: none; }
@@ -175,12 +179,10 @@ html{font-size:calc(16px * var(--font-scale,1))}
 
 input[type="checkbox"] { accent-color: var(--gold); width: 16px; height: 16px; cursor: pointer; }
 
-/* فیلدهای تاریخ جمع‌وجور */
 .date-group { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 6px; align-items: center; }
 .date-group input { width: 100%; text-align: center; padding: 10px 6px; }
 .date-group .btn { padding: 8px 10px; font-size: 0.7rem; }
 
-/* روزنگار شمسی */
 .shamsi-calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 8px; margin-bottom: 10px; }
 .shamsi-day { text-align: center; padding: 6px 2px; border-radius: 8px; cursor: pointer; transition: 0.2s; border: 1px solid transparent; }
 .shamsi-day:hover { background: var(--panel); border-color: var(--line); }
@@ -189,7 +191,14 @@ input[type="checkbox"] { accent-color: var(--gold); width: 16px; height: 16px; c
 .shamsi-day .day-name { font-size: 0.45rem; color: var(--muted); display: block; margin-top: 1px; }
 .shamsi-day.today .day-name { color: #333; }
 
+/* مودال‌ها */
+.modal-back { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; place-items: center; padding: 18px; z-index: 9999; backdrop-filter: blur(5px); }
 .modal-back.show { display: grid !important; }
+.modal { width: min(500px, 100%); background: var(--panel); border-radius: 18px; padding: 22px; border: 1px solid var(--gold); box-shadow: 0 0 30px rgba(212,175,55,0.2); max-height: 90vh; overflow-y: auto; }
+.modal h3 { color: var(--gold); margin-top: 0; margin-bottom: 18px; }
+.modal .field { margin-bottom: 14px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+.modal-actions .btn { flex: 1; }
 
 @media(max-width:850px){ .grid,.settings-layout,.planner-grid,.content{grid-template-columns:1fr} }
 @media(max-width:520px){
@@ -522,7 +531,7 @@ input[type="checkbox"] { accent-color: var(--gold); width: 16px; height: 16px; c
   </div>
 </section>
 
-<footer>FASAN LUXURY EDITION · v6.5</footer>
+<footer>FASAN LUXURY EDITION · v6.6</footer>
 </div>
 
 <nav class="bottom-nav">
@@ -615,6 +624,8 @@ let goalCategories = JSON.parse(localStorage.getItem('fasan_goal_categories')) |
 let selectedGoalCategory = goalCategories[0].id;
 let archive = JSON.parse(localStorage.getItem('fasan_archive')) || [];
 let tempSubtasks = [];
+let pendingGoalId = null;
+let pendingEditGoalId = null;
 
 function load(){
     try{
@@ -958,9 +969,9 @@ function renderGoals() {
             </div>
             ${subtasksHtml ? `<div class="subtask-list">${subtasksHtml}</div>` : ''}
             <div class="goal-actions">
-                ${g.type==='financial' && !isDone ? `<button class="btn mini-gold" onclick="addToGoal('${g.id}')">＋ واریز</button>` : ''}
+                ${g.type==='financial' && !isDone ? `<button class="btn mini-gold" onclick="openGoalDeposit('${g.id}')">＋ واریز</button>` : ''}
                 <button class="btn" onclick="toggleGoalDone('${g.id}')">${isDone?'↺ بازگشت':'✓ تکمیل'}</button>
-                <button class="btn" onclick="editGoal('${g.id}')">✎</button>
+                <button class="btn" onclick="openGoalEdit('${g.id}')">✎</button>
                 <button class="btn danger" onclick="deleteGoal('${g.id}')">×</button>
             </div>
         </div>`;
@@ -979,34 +990,81 @@ window.toggleGoalDone = function(id) {
     localStorage.setItem('fasan_goals_v6', JSON.stringify(goals));
     renderGoals(); renderGoalDashboard();
 };
-window.addToGoal = function(id) {
+
+// 🆕 مودال واریز به هدف
+window.openGoalDeposit = function(id) {
     let g = goals.find(x=>x.id===id); if(!g) return;
-    let amount = Number(prompt('مبلغ واریزی به هدف (تومان):'));
-    if(!amount || amount <= 0) return;
-    let walletId = prompt('از کدوم جیب؟ (survival/dopamine/growth/buffer)', 'growth');
-    let cat = state.categories.find(c=>c.id===walletId);
-    if(!cat || cat.balance < amount) { alert('موجودی جیب کافی نیست یا جیب معتبر نیست.'); return; }
+    pendingGoalId = id;
+    document.getElementById('goalDepositTitle').textContent = '💰 واریز به هدف: ' + g.title;
+    const sel = document.getElementById('depositWallet');
+    sel.innerHTML = state.categories.map(c => 
+        `<option value="${c.id}">${walletEmojis[c.id] || '💎'} ${esc(c.name)} (${fmt(c.balance)})</option>`
+    ).join('');
+    document.getElementById('depositAmount').value = '';
+    document.getElementById('goalDepositModal').classList.add('show');
+    setTimeout(()=>document.getElementById('depositAmount').focus(), 100);
+};
+window.closeGoalDeposit = function() {
+    document.getElementById('goalDepositModal').classList.remove('show');
+    pendingGoalId = null;
+};
+document.getElementById('confirmGoalDeposit').onclick = () => {
+    const amount = getRawAmount('depositAmount');
+    const walletId = document.getElementById('depositWallet').value;
+    const g = goals.find(x => x.id === pendingGoalId);
+    const cat = state.categories.find(c => c.id === walletId);
+    
+    if (!amount || amount <= 0) { alert('مبلغ معتبر وارد کن'); return; }
+    if (!g) { alert('هدف پیدا نشد'); return; }
+    if (!cat) { alert('جیب پیدا نشد'); return; }
+    if (cat.balance < amount) {
+        if (!confirm(`موجودی جیب «${cat.name}» کافی نیست. آیا بدهکار بشه؟`)) return;
+    }
+    
     cat.balance -= amount;
     g.saved += amount;
     persist();
     localStorage.setItem('fasan_goals_v6', JSON.stringify(goals));
+    closeGoalDeposit();
     render(); renderGoals(); renderGoalDashboard();
 };
-window.editGoal = function(id) {
+
+// 🆕 مودال ویرایش هدف
+window.openGoalEdit = function(id) {
     let g = goals.find(x=>x.id===id); if(!g) return;
-    let title = prompt('عنوان جدید:', g.title); if(title===null) return;
-    let target = g.type==='financial' ? Number(prompt('مبلغ کل:', g.target)) : 0;
-    let saved = g.type==='financial' ? Number(prompt('پس‌انداز فعلی:', g.saved)) : 0;
-    let endDateStr = prompt('تاریخ پایان (مثل ۱۴۰۵/۰۹/۲۱):', g.endDate?isoToJalali(g.endDate):'');
-    let endDate = null;
-    if (endDateStr) {
-        const parts = endDateStr.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).split('/').map(Number);
-        if (parts.length === 3) endDate = jalaliToISO(parts[0], parts[1], parts[2]);
+    pendingEditGoalId = id;
+    document.getElementById('editGoalTitle').value = g.title;
+    document.getElementById('editGoalTarget').value = g.target || 0;
+    document.getElementById('editGoalSaved').value = g.saved || 0;
+    const end = g.endDate ? isoToJalali(g.endDate).split('/').map(Number) : [getTodayJalali().year, getTodayJalali().month, getTodayJalali().day];
+    document.getElementById('editGoalEndYear').value = end[0] || '';
+    document.getElementById('editGoalEndMonth').value = end[1] || '';
+    document.getElementById('editGoalEndDay').value = end[2] || '';
+    document.getElementById('goalEditModal').classList.add('show');
+};
+window.closeGoalEdit = function() {
+    document.getElementById('goalEditModal').classList.remove('show');
+    pendingEditGoalId = null;
+};
+document.getElementById('confirmGoalEdit').onclick = () => {
+    const g = goals.find(x => x.id === pendingEditGoalId);
+    if (!g) { alert('هدف پیدا نشد'); return; }
+    const title = document.getElementById('editGoalTitle').value.trim();
+    if (!title) { alert('عنوان را وارد کن'); return; }
+    g.title = title;
+    if (g.type === 'financial') {
+        g.target = getRawAmount('editGoalTarget');
+        g.saved = getRawAmount('editGoalSaved');
     }
-    Object.assign(g, {title, target, saved, endDate});
+    const y = Number(document.getElementById('editGoalEndYear').value) || getTodayJalali().year;
+    const m = Number(document.getElementById('editGoalEndMonth').value) || getTodayJalali().month;
+    const d = Number(document.getElementById('editGoalEndDay').value) || getTodayJalali().day;
+    g.endDate = jalaliToISO(y, m, d);
     localStorage.setItem('fasan_goals_v6', JSON.stringify(goals));
+    closeGoalEdit();
     renderGoals(); renderGoalDashboard();
 };
+
 window.deleteGoal = function(id) {
     if(confirm('حذف شود؟')) {
         goals = goals.filter(x=>x.id!==id);
@@ -1261,10 +1319,10 @@ window.showArchiveDetails = function(id) {
             </div>
         `).join('');
     }
-    document.getElementById('archiveModal').style.display = 'grid';
-  };
+    document.getElementById('archiveModal').classList.add('show');
+};
 window.closeArchiveModal = function() {
-    document.getElementById('archiveModal').style.display = 'none';
+    document.getElementById('archiveModal').classList.remove('show');
 };
 const FONT_KEY='fasan_font_scale_v1';
 function applyFontSize(v){
@@ -1308,15 +1366,69 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
-  <div class="modal-back" id="archiveModal" style="position:fixed;inset:0;background:rgba(0,0,0,0.85);display:none;place-items:center;padding:18px;z-index:5;backdrop-filter:blur(5px)">
-    <div class="modal" style="width:min(600px,100%);background:var(--panel);border-radius:18px;padding:20px;border:1px solid var(--gold);box-shadow:0 0 30px rgba(212,175,55,0.2)">
-        <h3 id="archiveModalTitle" style="color:var(--gold)">آرشیو ماه</h3>
-        <div style="margin-bottom:15px; font-size:0.85rem; color:var(--muted)" id="archiveModalSummary"></div>
-        <div id="archiveModalList" class="transaction-list" style="max-height:400px; overflow-y:auto"></div>
-        <div class="modal-actions" style="display:flex;justify-content:flex-end;gap:8px;margin-top:15px">
-            <button class="btn primary" onclick="closeArchiveModal()">بستن</button>
-        </div>
+
+<!-- مودال آرشیو -->
+<div class="modal-back" id="archiveModal">
+  <div class="modal">
+    <h3 id="archiveModalTitle">آرشیو ماه</h3>
+    <div style="margin-bottom:15px; font-size:0.85rem; color:var(--muted)" id="archiveModalSummary"></div>
+    <div id="archiveModalList" class="transaction-list" style="max-height:300px; overflow-y:auto"></div>
+    <div class="modal-actions">
+      <button class="btn primary" onclick="closeArchiveModal()">بستن</button>
     </div>
   </div>
+</div>
+
+<!-- 🆕 مودال واریز به هدف -->
+<div class="modal-back" id="goalDepositModal">
+  <div class="modal">
+    <h3 id="goalDepositTitle">💰 واریز به هدف</h3>
+    <div class="field">
+      <label>مبلغ واریزی (تومان)</label>
+      <input id="depositAmount" type="text" inputmode="numeric" placeholder="مثلاً ۵۰۰,۰۰۰" oninput="formatAmount(this)">
+    </div>
+    <div class="field">
+      <label>از کدوم جیب؟</label>
+      <select id="depositWallet"></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeGoalDeposit()">لغو</button>
+      <button class="btn primary" id="confirmGoalDeposit">واریز</button>
+    </div>
+  </div>
+</div>
+
+<!-- 🆕 مودال ویرایش هدف -->
+<div class="modal-back" id="goalEditModal">
+  <div class="modal">
+    <h3>✎ ویرایش هدف</h3>
+    <div class="field">
+      <label>عنوان هدف</label>
+      <input id="editGoalTitle" placeholder="عنوان">
+    </div>
+    <div class="field">
+      <label>مبلغ کل (تومان)</label>
+      <input id="editGoalTarget" type="text" inputmode="numeric" oninput="formatAmount(this)">
+    </div>
+    <div class="field">
+      <label>پس‌انداز فعلی (تومان)</label>
+      <input id="editGoalSaved" type="text" inputmode="numeric" oninput="formatAmount(this)">
+    </div>
+    <div class="field">
+      <label>تاریخ پایان</label>
+      <div class="date-group">
+        <input id="editGoalEndYear" type="number" placeholder="سال">
+        <input id="editGoalEndMonth" type="number" placeholder="ماه" min="1" max="12">
+        <input id="editGoalEndDay" type="number" placeholder="روز" min="1" max="31">
+        <button type="button" class="btn mini-gold" onclick="fillTodayDate('editGoalEnd')">امروز</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeGoalEdit()">لغو</button>
+      <button class="btn primary" id="confirmGoalEdit">ذخیره</button>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
