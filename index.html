@@ -1214,7 +1214,12 @@ window.closeMonth = function() {
     let currentMonth = new Date().toLocaleString('fa-IR', {month: 'long', year: 'numeric'});
     let totalIncome = state.transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
     let totalExpense = state.transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
-    archive.push({
+   // سقف ماه جدید = موجودی فعلی هر جیب (برای اینکه ۱۰۰٪ پر شروع کنن)
+state.categories.forEach(c => {
+    c.limit = c.balance > 0 ? c.balance : 0;
+});
+  
+  archive.push({
         id: makeUUID(),
         monthName: currentMonth,
         income: totalIncome,
