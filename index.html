@@ -1284,7 +1284,52 @@ document.getElementById('fontReset').onclick=()=>applyFontSize(100);
 applyFontSize(localStorage.getItem(FONT_KEY)||100);
 
 window.setTheme=theme=>{document.body.className=theme;localStorage.setItem('fasan_theme',theme);document.querySelectorAll('.theme-btn').forEach(b=>b.classList.remove('active'));document.querySelector(`.theme-btn.${theme}`).classList.add('active')};
-window.handleBgUpload=event=>{const file=event.target.files[0];if(file){const reader=new FileReader();reader.onload=e=>{const base64=e.target.result;document.body.style.setProperty('--bg-image',`url(${base64})`);localStorage.setItem('fasan_bg',base64)};reader.readAsDataURL(file)}};
+window.handleBgUpload = async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    
+    try {
+        const base64 = await compressImage(file, 800, 0.7);
+        document.body.style.setProperty('--bg-image', `url(${base64})`);
+        localStorage.setItem('fasan_bg', base64);
+        alert('پس‌زمینه با موفقیت ذخیره شد! ✅');
+    } catch (err) {
+        alert('خطا در ذخیره‌ی پس‌زمینه. عکس رو کوچیک‌تر انتخاب کن یا از یه عکس کم‌حجم‌تر استفاده کن.');
+        console.error(err);
+    }
+};
+
+// تابع فشرده‌سازی عکس
+function compressImage(file, maxWidth, quality) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                let { width, height } = img;
+                if (width > maxWidth) {
+                    height = Math.round((height * maxWidth) / width);
+                    width = maxWidth;
+                }
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
+                try {
+                    const compressedBase64 = canvas.toDataURL('image/jpeg', quality);
+                    resolve(compressedBase64);
+                } catch (err) {
+                    reject(err);
+                }
+            };
+            img.onerror = () => reject(new Error('عکس نامعتبر'));
+            img.src = e.target.result;
+        };
+        reader.onerror = () => reject(new Error('خطا در خواندن فایل'));
+        reader.readAsDataURL(file);
+    });
+}
 window.removeBg=()=>{document.body.style.setProperty('--bg-image','none');localStorage.removeItem('fasan_bg')};
 
 window.downloadBackup=()=>{
