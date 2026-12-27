@@ -479,10 +479,13 @@ input[type="checkbox"] { accent-color: var(--gold); width: 16px; height: 16px; c
     <div class="card">
         <h3 style="margin-top:0;color:var(--gold)">شخصی‌سازی ظاهر</h3>
         <label style="font-size:0.8rem;color:var(--muted)">پالت رنگی:</label>
-        <div class="theme-grid">
-            <div class="theme-btn dark active" onclick="setTheme('dark')">تیره لوکس</div>
-            <div class="theme-btn light" onclick="setTheme('light')">روشن</div>
-            <div class="theme-btn emerald" onclick="setTheme('emerald')">زمردی</div>
+        <div class="theme-grid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="theme-btn dark active" onclick="setTheme('dark')">تیره لوکس</div>
+    <div class="theme-btn light" onclick="setTheme('light')">روشن</div>
+    <div class="theme-btn emerald" onclick="setTheme('emerald')">زمردی</div>
+    <div class="theme-btn sapphire" onclick="setTheme('sapphire')">💎 یاقوت</div>
+    <div class="theme-btn obsidian" onclick="setTheme('obsidian')">🖤 ابسیدین</div>
+    <div class="theme-btn nebula" onclick="setTheme('nebula')">🌌 سحابی</div>
         </div>
         <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
         <label style="font-size:0.8rem;color:var(--muted)">اندازه فونت:</label>
