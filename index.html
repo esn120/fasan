@@ -1354,7 +1354,8 @@ window.setAccentColor = function(color) {
         const base64 = await compressImage(file, 800, 0.7);
         document.body.style.setProperty('--bg-image', `url(${base64})`);
         localStorage.setItem('fasan_bg', base64);
-        alert('پس‌زمینه با موفقیت ذخیره شد! ✅');
+        document.querySelectorAll('.preset-bg').forEach(el => el.classList.remove('active'));
+      alert('پس‌زمینه با موفقیت ذخیره شد! ✅');
     } catch (err) {
         alert('خطا در ذخیره‌ی پس‌زمینه. عکس رو کوچیک‌تر انتخاب کن یا از یه عکس کم‌حجم‌تر استفاده کن.');
         console.error(err);
@@ -1393,7 +1394,17 @@ function compressImage(file, maxWidth, quality) {
     });
 }
 window.removeBg=()=>{document.body.style.setProperty('--bg-image','none');localStorage.removeItem('fasan_bg')};
-
+window.setPresetBg = function(path) {
+    if (path) {
+        document.body.style.setProperty('--bg-image', `url(${path})`);
+    } else {
+        document.body.style.setProperty('--bg-image', 'none');
+    }
+    localStorage.setItem('fasan_bg', path || '');
+    document.querySelectorAll('.preset-bg').forEach(el => {
+        el.classList.toggle('active', el.getAttribute('onclick')?.includes(`'${path}'`));
+    });
+};
 window.downloadBackup=()=>{
     let data={state,loans,goals,customTags,contacts,reasons,archive,theme:document.body.className,goalCategories};
     let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});let url=URL.createObjectURL(blob);
@@ -1410,7 +1421,13 @@ if (savedAccent) {
 } else {
     setAccentColor('#d4af37');
 }
-  let savedBg=localStorage.getItem('fasan_bg'); if(savedBg)document.body.style.setProperty('--bg-image',`url(${savedBg})`);
+  const savedBg = localStorage.getItem('fasan_bg');
+if (savedBg) {
+    document.body.style.setProperty('--bg-image', `url(${savedBg})`);
+    document.querySelectorAll('.preset-bg').forEach(el => {
+        el.classList.toggle('active', el.getAttribute('onclick')?.includes(`'${savedBg}'`));
+    });
+                                                                                                 }
 
 renderTxCategories();
 renderGoalCategories();
