@@ -135,7 +135,14 @@ footer{text-align:center;color:var(--muted);font-size:.7rem;padding:30px 0}
 .theme-btn.obsidian{background:#000;color:#e0e0e0;border:1px solid #262626}
 .theme-btn.nebula{background:#12061f;color:#ffd700;border:1px solid #3a1f5e}
   .theme-btn.active{border-color:var(--gold)}
-html{font-size:calc(16px * var(--font-scale,1))}
+.accent-color {
+  width: 36px; height: 36px; border-radius: 50%;
+  cursor: pointer; border: 2px solid transparent;
+  transition: 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+.accent-color:hover { transform: scale(1.1); }
+.accent-color.active { border-color: var(--ink); box-shadow: 0 0 0 3px var(--gold); }
+  html{font-size:calc(16px * var(--font-scale,1))}
 
 /* === استایل‌های تب برنامه‌ریز (بازطراحی شده) === */
 .goal-dashboard { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
