@@ -1310,9 +1310,16 @@ document.getElementById('fontSize').addEventListener('input',e=>applyFontSize(e.
 document.getElementById('fontReset').onclick=()=>applyFontSize(100);
 applyFontSize(localStorage.getItem(FONT_KEY)||100);
 
-window.setTheme=theme=>{document.body.className=theme;localStorage.setItem('fasan_theme',theme);document.querySelectorAll('.theme-btn').forEach(b=>b.classList.remove('active'));document.querySelector(`.theme-btn.${theme}`).classList.add('active')};
+window.setTheme=theme=>{
+    document.body.className=theme;
+    localStorage.setItem('fasan_theme',theme);
+    document.querySelectorAll('.theme-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelector(`.theme-btn.${theme}`).classList.add('active');
+    const savedAccent = localStorage.getItem('fasan_accent');
+    if (savedAccent) document.body.style.setProperty('--gold', savedAccent, 'important');
+};
 window.setAccentColor = function(color) {
-    document.documentElement.style.setProperty('--gold', color);
+    document.body.style.setProperty('--gold', color, 'important');
     localStorage.setItem('fasan_accent', color);
     document.querySelectorAll('.accent-color').forEach(el => {
         el.classList.toggle('active', el.dataset.color === color);
@@ -1377,6 +1384,9 @@ window.restoreBackup=event=>{
 
 setTheme(localStorage.getItem('fasan_theme')||'dark');
 const savedAccent = localStorage.getItem('fasan_accent');
+if (savedAccent) setAccentColor(savedAccent);
+else setAccentColor('#d4af37');
+  const savedAccent = localStorage.getItem('fasan_accent');
 if (savedAccent) {
     setAccentColor(savedAccent);
 } else {
