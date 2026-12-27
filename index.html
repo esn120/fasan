@@ -494,7 +494,18 @@ input[type="checkbox"] { accent-color: var(--gold); width: 16px; height: 16px; c
     <div class="theme-btn obsidian" onclick="setTheme('obsidian')">🖤 ابسیدین</div>
     <div class="theme-btn nebula" onclick="setTheme('nebula')">🌌 سحابی</div>
         </div>
-        <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+    <label style="font-size:0.8rem;color:var(--muted);margin-top:15px;display:block">رنگ برند:</label>
+<div id="accentColors" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+  <div class="accent-color" data-color="#d4af37" style="background:#d4af37" onclick="setAccentColor('#d4af37')"></div>
+  <div class="accent-color" data-color="#e53935" style="background:#e53935" onclick="setAccentColor('#e53935')"></div>
+  <div class="accent-color" data-color="#ff9800" style="background:#ff9800" onclick="setAccentColor('#ff9800')"></div>
+  <div class="accent-color" data-color="#2196f3" style="background:#2196f3" onclick="setAccentColor('#2196f3')"></div>
+  <div class="accent-color" data-color="#4caf50" style="background:#4caf50" onclick="setAccentColor('#4caf50')"></div>
+  <div class="accent-color" data-color="#9c27b0" style="background:#9c27b0" onclick="setAccentColor('#9c27b0')"></div>
+  <div class="accent-color" data-color="#ec407a" style="background:#ec407a" onclick="setAccentColor('#ec407a')"></div>
+  <div class="accent-color" data-color="#00bcd4" style="background:#00bcd4" onclick="setAccentColor('#00bcd4')"></div>
+</div>  
+      <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
         <label style="font-size:0.8rem;color:var(--muted)">اندازه فونت:</label>
         <div class="field"><input id="fontSize" type="range" min="85" max="125" step="5" value="100" style="width:100%;accent-color:var(--gold)"></div>
         <div class="form-actions"><button class="btn" id="fontReset" style="margin-top:10px">بازگشت به پیش‌فرض</button></div>
@@ -1300,7 +1311,14 @@ document.getElementById('fontReset').onclick=()=>applyFontSize(100);
 applyFontSize(localStorage.getItem(FONT_KEY)||100);
 
 window.setTheme=theme=>{document.body.className=theme;localStorage.setItem('fasan_theme',theme);document.querySelectorAll('.theme-btn').forEach(b=>b.classList.remove('active'));document.querySelector(`.theme-btn.${theme}`).classList.add('active')};
-window.handleBgUpload = async (event) => {
+window.setAccentColor = function(color) {
+    document.documentElement.style.setProperty('--gold', color);
+    localStorage.setItem('fasan_accent', color);
+    document.querySelectorAll('.accent-color').forEach(el => {
+        el.classList.toggle('active', el.dataset.color === color);
+    });
+};
+  window.handleBgUpload = async (event) => {
     const file = event.target.files[0];
     if (!file) return;
     
@@ -1358,7 +1376,13 @@ window.restoreBackup=event=>{
 };
 
 setTheme(localStorage.getItem('fasan_theme')||'dark');
-let savedBg=localStorage.getItem('fasan_bg'); if(savedBg)document.body.style.setProperty('--bg-image',`url(${savedBg})`);
+const savedAccent = localStorage.getItem('fasan_accent');
+if (savedAccent) {
+    setAccentColor(savedAccent);
+} else {
+    setAccentColor('#d4af37');
+}
+  let savedBg=localStorage.getItem('fasan_bg'); if(savedBg)document.body.style.setProperty('--bg-image',`url(${savedBg})`);
 
 renderTxCategories();
 renderGoalCategories();
