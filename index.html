@@ -1312,7 +1312,7 @@ applyFontSize(localStorage.getItem(FONT_KEY)||100);
 
 window.setTheme=theme=>{document.body.className=theme;localStorage.setItem('fasan_theme',theme);document.querySelectorAll('.theme-btn').forEach(b=>b.classList.remove('active'));document.querySelector(`.theme-btn.${theme}`).classList.add('active')};
 window.setAccentColor = function(color) {
-    document.documentElement.style.setProperty('--gold', color);
+    document.body.style.setProperty('--gold', color, 'important');
     localStorage.setItem('fasan_accent', color);
     document.querySelectorAll('.accent-color').forEach(el => {
         el.classList.toggle('active', el.dataset.color === color);
