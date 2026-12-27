@@ -142,6 +142,18 @@ footer{text-align:center;color:var(--muted);font-size:.7rem;padding:30px 0}
 }
 .accent-color:hover { transform: scale(1.1); }
 .accent-color.active { border-color: var(--ink); box-shadow: 0 0 0 3px var(--gold); }
+ .preset-bg {
+  width: 60px; height: 60px; border-radius: 12px;
+  cursor: pointer; border: 2px solid var(--line);
+  background-size: cover; background-position: center;
+  transition: 0.2s; position: relative;
+}
+.preset-bg:hover { transform: scale(1.05); border-color: var(--gold); }
+.preset-bg.active { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212,175,55,0.3); }
+.preset-bg.none {
+  background: var(--bg); display: grid; place-items: center;
+  font-size: 0.7rem; color: var(--muted); font-weight: bold;
+} 
   html{font-size:calc(16px * var(--font-scale,1))}
 
 /* === استایل‌های تب برنامه‌ریز (بازطراحی شده) === */
@@ -516,6 +528,22 @@ input[type="checkbox"] { accent-color: var(--gold); width: 16px; height: 16px; c
             <button class="btn" onclick="document.getElementById('bgUpload').click()">انتخاب عکس</button>
             <button class="btn" onclick="removeBg()">حذف عکس</button>
         </div>
+<!-- 👇 این بخش جدید رو اضافه کن -->
+<label style="font-size:0.8rem;color:var(--muted);margin-top:15px;display:block">پس‌زمینه آماده:</label>
+<div id="presetBackgrounds" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+  <div class="preset-bg none" onclick="setPresetBg('')" title="بدون پس‌زمینه">خالی</div>
+  <div class="preset-bg" style="background-image:url(backgrounds/bg-nebula.jpg)" onclick="setPresetBg('backgrounds/bg-nebula.jpg')" title="کهکشان"></div>
+  <div class="preset-bg" style="background-image:url(backgrounds/bg-space.jpg)" onclick="setPresetBg('backgrounds/bg-space.jpg')" title="فضایی"></div>
+  <div class="preset-bg" style="background-image:url(backgrounds/bg-ocean.jpg)" onclick="setPresetBg('backgrounds/bg-ocean.jpg')" title="اقیانوس"></div>
+  <div class="preset-bg" style="background-image:url(backgrounds/bg-charcoal.jpg)" onclick="setPresetBg('backgrounds/bg-charcoal.jpg')" title="ذغال"></div>
+  <div class="preset-bg" style="background-image:url(backgrounds/bg-fire.jpg)" onclick="setPresetBg('backgrounds/bg-fire.jpg')" title="آتش"></div>
+  <div class="preset-bg" style="background-image:url(backgrounds/bg-mist.jpg)" onclick="setPresetBg('backgrounds/bg-mist.jpg')" title="مه‌آلود"></div>
+  <div class="preset-bg" style="background-image:url(backgrounds/bg-flowers.jpg)" onclick="setPresetBg('backgrounds/bg-flowers.jpg')" title="گل‌ها"></div>
+  <div class="preset-bg" style="background-image:url(backgrounds/bg-abstract.jpg)" onclick="setPresetBg('backgrounds/bg-abstract.jpg')" title="انتزاعی"></div>
+</div>
+<!-- 👆 پایان بخش جدید -->
+
+    </div>
     </div>
 
     <div class="card">
