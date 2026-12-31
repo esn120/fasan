@@ -40,8 +40,17 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background:
 .app{max-width:1280px;margin:auto;padding:22px}
 header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:15px}
 .brand{display:flex;align-items:center;gap:12px}
-.logo{width:56px;height:56px;border-radius:16px;background:linear-gradient(145deg,#111,#1e3a2f);display:grid;place-items:center;box-shadow:0 0 15px rgba(212,175,55,.3);border:1px solid var(--gold);padding:4px;overflow:hidden;animation:glow 3s infinite alternate}
-@keyframes glow{from{box-shadow:0 0 5px var(--gold)}to{box-shadow:0 0 25px var(--gold)}}
+.logo{
+  width:56px;height:56px;border-radius:16px;
+  background:linear-gradient(145deg,#111,#1e3a2f);
+  display:grid;place-items:center;
+  border:1px solid var(--gold);padding:4px;overflow:hidden;
+  animation:logoPulse 2.5s infinite ease-in-out;
+}
+@keyframes logoPulse{
+  0%,100%{box-shadow:0 0 8px rgba(212,175,55,.4),0 0 15px rgba(212,175,55,.2)}
+  50%{box-shadow:0 0 20px rgba(212,175,55,.9),0 0 35px rgba(212,175,55,.5)}
+}
 .logo img{width:100%;height:100%;object-fit:contain}
 .brand h1{font-weight:900;font-size:1.5rem;margin:0;color:var(--gold)}
 .brand small{display:block;color:var(--muted);font-size:.75rem;margin-top:5px}
@@ -371,7 +380,8 @@ input[type="checkbox"] { accent-color: var(--gold); width: 16px; height: 16px; c
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-        }
+   .logo { animation: logoPulse 2.5s infinite ease-in-out !important; }   
+}
 </style>
 </head>
 <body class="dark">
@@ -455,8 +465,11 @@ input[type="checkbox"] { accent-color: var(--gold); width: 16px; height: 16px; c
        </div>
       </div>
       <div class="card" style="margin-top:15px">
-       <div class="section-title" style="margin-top:0"><h3>تاریخچه</h3><span id="historyCount" style="color:var(--muted);font-size:0.8rem"></span></div>
-       <div id="historyList" class="transaction-list"></div>
+    <div class="section-title" style="margin-top:0;cursor:pointer" onclick="toggleHistory()">
+        <h3>تاریخچه <span id="historyArrow" style="font-size:0.8rem;color:var(--muted)">▼</span></h3>
+        <span id="historyCount" style="color:var(--muted);font-size:0.8rem"></span>
+    </div>
+    <div id="historyList" class="transaction-list"></div>
       </div>
   </div>
 
@@ -1053,7 +1066,15 @@ document.getElementById('saveLoan').onclick=()=>{
     localStorage.setItem('fasan_loans',JSON.stringify(loans));renderLoans();
     document.getElementById('loanAmount').value='';document.getElementById('loanPerson').value='';document.getElementById('loanReason').value='';document.getElementById('loanYear').value='';document.getElementById('loanMonth').value='';document.getElementById('loanDay').value='';
 };
-function renderLoans(){document.getElementById('loansList').innerHTML=loans.map(l=>`<div class="tx"><div><div class="tx-title">${esc(l.person)} ${l.status==='settled'?'(تسویه شده)':''}</div><div class="tx-meta">${l.type==='given'?'طلبکار':'بدهکار'} · ${esc(l.reason)} · ${l.dateStr} ${l.time}</div></div><div><div class="tx-amount ${l.type==='given'?'income':'expense'}">${fmt(l.amount)}</div>${l.status==='active'?`<button class="mini" onclick="settleLoan('${l.id}')">تسویه</button>`:''}<button class="mini" onclick="deleteLoan('${l.id}')">×</button></div></div>`).join('')||'<div class="empty">قرضی ثبت نشده.</div>'}
+window.toggleHistory = function() {
+    const list = document.getElementById('historyList');
+    const arrow = document.getElementById('historyArrow');
+    if (!list) return;
+    const isHidden = list.style.display === 'none';
+    list.style.display = isHidden ? 'block' : 'none';
+    if (arrow) arrow.textContent = isHidden ? '▼' : '▶';
+};
+  function renderLoans(){document.getElementById('loansList').innerHTML=loans.map(l=>`<div class="tx"><div><div class="tx-title">${esc(l.person)} ${l.status==='settled'?'(تسویه شده)':''}</div><div class="tx-meta">${l.type==='given'?'طلبکار':'بدهکار'} · ${esc(l.reason)} · ${l.dateStr} ${l.time}</div></div><div><div class="tx-amount ${l.type==='given'?'income':'expense'}">${fmt(l.amount)}</div>${l.status==='active'?`<button class="mini" onclick="settleLoan('${l.id}')">تسویه</button>`:''}<button class="mini" onclick="deleteLoan('${l.id}')">×</button></div></div>`).join('')||'<div class="empty">قرضی ثبت نشده.</div>'}
 window.settleLoan=id=>{
     let l=loans.find(x=>x.id===id);
     if(!l || l.status==='settled') return;
